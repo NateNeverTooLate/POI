@@ -1,0 +1,31 @@
+name: Build POI (Windows installer)
+on:
+  workflow_dispatch:
+  push:
+    tags: ['poi-v*']
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: pnpm/action-setup@v4
+        with: { version: 9 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+      - name: Build release (portable zip + installer)
+        shell: pwsh
+        run: |
+          $env:PATH += ';C:\Program Files (x86)\NSIS'
+          .\scripts\build-release.ps1
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: poi-windows
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/SHA256SUMS*.txt
