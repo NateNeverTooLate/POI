@@ -337,8 +337,9 @@ pub fn check_upstream() -> Result<UpstreamInfo> {
         .context("Contacting the upstream release list")?
         .error_for_status()
         .context("Upstream release list returned an error")?
-        .json()
-        .context("Reading the upstream release list")?;
+        .text()
+        .context("Reading the upstream release list")
+        .and_then(|body| serde_json::from_str(&body).context("Parsing the upstream release list"))?;
     let tag = value
         .get("tag_name")
         .and_then(|v| v.as_str())
