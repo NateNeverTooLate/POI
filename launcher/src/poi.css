@@ -1,0 +1,100 @@
+/* ============================================================================
+ * POI — Porting Over Interpreter · interface skin by Nate
+ * Loaded after shell.css. Pure visual layer: it re-shapes the rail into a
+ * floating card, restyles the wordmark and navigation, and adds a soft accent
+ * glow. All colours come from the active theme tokens (NVIDIA green, AMD red,
+ * Intel blue, or any Palette Studio colours), so nothing here is hard-coded.
+ * ========================================================================== */
+
+.app-frame {
+  background:
+    radial-gradient(900px 520px at 100% -10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    radial-gradient(700px 480px at -10% 110%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 70%),
+    var(--frame);
+}
+
+/* Floating navigation card */
+.rail {
+  margin: 0 0 14px 14px;
+  padding: 16px 10px 12px;
+  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow:
+    0 18px 40px -22px rgb(0 0 0 / 0.7),
+    inset 0 1px 0 color-mix(in srgb, var(--fg) 5%, transparent);
+}
+
+/* Wordmark: logo + name, side by side */
+.wordmark {
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 8px 18px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.wordmark-logo {
+  display: inline-flex;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  color: var(--accent);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 45%, transparent));
+}
+
+.wordmark-logo svg { width: 100%; height: 100%; }
+
+.wordmark-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+
+.wordmark-name {
+  font-style: normal;
+  font-stretch: 100%;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: 0.22em;
+}
+
+.wordmark-by {
+  padding: 0;
+  background: transparent;
+  color: var(--fg-subtle);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+/* Navigation */
+.nav-item {
+  border-radius: 12px;
+  height: 40px;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.nav-item:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.nav-item[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+.nav-item[aria-selected="true"] > svg { color: var(--accent); }
+
+/* Page header */
+.page-title {
+  font-style: normal;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+}
+
+/* Update card at the foot of the rail */
+.rail-update-btn { border-radius: 12px; }
+
+/* Softer scrollbars */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 18%, transparent) transparent; }

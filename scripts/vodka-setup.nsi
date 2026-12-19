@@ -23,7 +23,7 @@ Unicode True
 !endif
 
 !define APP_NAME "POI"
-!define PUBLISHER "skuza-oss"
+!define PUBLISHER "Nate (NateNeverTooLate)"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
 !define APP_KEY "Software\${APP_NAME}"
 

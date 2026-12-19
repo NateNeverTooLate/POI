@@ -684,6 +684,8 @@ async function syncWindowMaxState(): Promise<void> {
   }
 }
 
+const POI_LOGO = `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="3.5" opacity=".35"/><path d="M32 4a28 28 0 0 1 24.2 14" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M20 44V20h9.5a7 7 0 0 1 0 14H20" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 20v24" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="47" cy="20" r="0" /></svg>`
+
 function mountShell(): void {
   state.tab = normalizeTab(state.tab)
   app.innerHTML = `
@@ -698,9 +700,12 @@ function mountShell(): void {
 
       <div class="shell">
         <aside class="rail" aria-label="${tx('Launcher navigation')}">
-          <div class="wordmark" data-tauri-drag-region aria-label="VODKA ${tx('by skuza')}">
-            <span class="wordmark-name" data-tauri-drag-region>VODKA</span>
-            <span class="wordmark-by" data-tauri-drag-region>${tx('by skuza')}</span>
+          <div class="wordmark" data-tauri-drag-region aria-label="POI ${tx('by Nate')}">
+            <span class="wordmark-logo" data-tauri-drag-region aria-hidden="true">${POI_LOGO}</span>
+            <span class="wordmark-text" data-tauri-drag-region>
+              <span class="wordmark-name" data-tauri-drag-region>POI</span>
+              <span class="wordmark-by" data-tauri-drag-region>${tx('by Nate')}</span>
+            </span>
           </div>
           <nav class="rail-nav" role="tablist" aria-orientation="vertical" aria-label="${tx('Primary views')}">
             ${Object.entries(pages).map(
@@ -717,16 +722,6 @@ function mountShell(): void {
             ).join('')}
           </nav>
           <div class="rail-footer">
-            <div class="rail-links">
-              <button type="button" class="rail-link fluxer" data-action="open-link" data-link="fluxer" title="${tx('Join the VODKA server on Fluxer')}">
-                <span class="rail-link-icon">${icons.fluxer}</span>
-                <span class="rail-link-text"><strong>${tx('Join Fluxer')}</strong><small>${tx('VODKA community')}</small></span>
-              </button>
-              <button type="button" class="rail-link kofi" data-action="open-link" data-link="kofi" title="${tx('Support VODKA on Ko-fi')}">
-                <span class="rail-link-icon">${icons.kofi}</span>
-                <span class="rail-link-text"><strong>${tx('Support VODKA')}</strong><small>${tx('Buy me a Ko-fi')}</small></span>
-              </button>
-            </div>
             ${updateMenu()}
           </div>
         </aside>

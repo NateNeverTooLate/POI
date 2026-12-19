@@ -23,11 +23,21 @@ jobs:
         with: { node-version: 22 }
       - name: Install NSIS
         run: choco install nsis -y --no-progress
+      - name: Prepare pnpm workspace (and show versions)
+        shell: pwsh
+        run: |
+          pnpm --version
+          $f = 'launcher/pnpm-workspace.yaml'
+          $text = Get-Content $f -Raw
+          if ($text -notmatch '(?m)^packages:') {
+            Set-Content -Path $f -Value ("packages:`n  - .`n" + $text) -NoNewline
+          }
+          Get-Content $f
       - name: Build release (portable zip + installer)
         shell: pwsh
         run: |
           $env:PATH += ';C:\Program Files (x86)\NSIS'
-          .\scripts\build-release.ps1
+          .\scripts\build-release.ps1 -AllowDirty
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
