@@ -33,6 +33,11 @@ jobs:
             Set-Content -Path $f -Value ("packages:`n  - .`n" + $text) -NoNewline
           }
           Get-Content $f
+      - name: Show which icon will be embedded
+        shell: pwsh
+        run: |
+          Get-FileHash -Algorithm SHA256 launcher/src-tauri/icons/icon.ico | Format-List
+          (Get-Item launcher/src-tauri/icons/icon.ico).Length
       - name: Build release (portable zip + installer)
         shell: pwsh
         run: |
