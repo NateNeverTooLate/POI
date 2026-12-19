@@ -96,7 +96,7 @@ fn manifest_damage_holds_for_nothing() {
             bytes[at..at + 8].fill(0)
         }
         let mut h = blake3::Hasher::new();
-        for v in [b"vodka translation table\0".as_slice(), header.as_bytes(), &bytes, &ids] {
+        for v in [b"poi translation table\0".as_slice(), header.as_bytes(), &bytes, &ids] {
             h.update(v);
         }
         let malformed = format!("{header}table {}\n", h.finalize().to_hex());
@@ -143,7 +143,7 @@ fn sources_digest_covers_every_file() {
     }
     entries.sort();
     let mut h = blake3::Hasher::new();
-    h.update(b"vodka translator sources\0");
+    h.update(b"poi translator sources\0");
     for (p, s) in entries {
         for item in [p, s.replace("\r\n", "\n")] {
             h.update(&(item.len() as u64).to_le_bytes());

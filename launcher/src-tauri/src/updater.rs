@@ -70,7 +70,7 @@ impl Source {
         }
     }
 }
-pub const ASSET_NAME: &str = "vodka-win64.zip";
+pub const ASSET_NAME: &str = "poi-win64.zip";
 pub const CHECKSUMS_NAME: &str = "SHA256SUMS.txt";
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -272,7 +272,7 @@ fn http_client(timeout: Duration) -> Result<Client> {
     Client::builder()
         .connect_timeout(Duration::from_secs(15))
         .timeout(timeout)
-        .user_agent(format!("VODKA-Launcher/{CURRENT_VERSION}"))
+        .user_agent(format!("POI-Launcher/{CURRENT_VERSION}"))
         .build()
         .context("Creating HTTP client for updater")
 }
@@ -310,6 +310,52 @@ pub fn check() -> Result<UpdateInfo> {
             anyhow!("Could not check for updates. GitHub: {github:#}. git.gtahub.st: {mirror:#}")
         }),
     }
+}
+
+/// The engine version POI is currently based on. When the upstream project
+/// publishes something newer, the launcher tells the user so POI can be rebased.
+pub const UPSTREAM_BASE_VERSION: &str = "0.7.7";
+const UPSTREAM_LATEST_API: &str = "https://api.github.com/repos/skuza-oss/vodka/releases/latest";
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpstreamInfo {
+    pub newer: bool,
+    pub latest_version: String,
+    pub base_version: String,
+    pub url: String,
+}
+
+/// Read-only check of the upstream engine's newest release. It never downloads
+/// or installs anything: it only reports whether a newer engine exists.
+pub fn check_upstream() -> Result<UpstreamInfo> {
+    let client = http_client(Duration::from_secs(20))?;
+    let value: serde_json::Value = client
+        .get(UPSTREAM_LATEST_API)
+        .header("Accept", "application/vnd.github+json")
+        .send()
+        .context("Contacting the upstream release list")?
+        .error_for_status()
+        .context("Upstream release list returned an error")?
+        .json()
+        .context("Reading the upstream release list")?;
+    let tag = value
+        .get("tag_name")
+        .and_then(|v| v.as_str())
+        .context("Upstream release has no version")?
+        .to_owned();
+    let url = value
+        .get("html_url")
+        .and_then(|v| v.as_str())
+        .filter(|u| u.starts_with("https://github.com/"))
+        .unwrap_or("https://github.com/skuza-oss/vodka/releases")
+        .to_owned();
+    Ok(UpstreamInfo {
+        newer: is_newer(UPSTREAM_BASE_VERSION, &tag),
+        latest_version: tag.trim_start_matches('v').to_owned(),
+        base_version: UPSTREAM_BASE_VERSION.to_owned(),
+        url,
+    })
 }
 
 fn check_source(source: Source) -> Result<UpdateInfo> {
@@ -369,7 +415,7 @@ fn download_verified_zip(
     let asset_url = info
         .asset_url
         .as_deref()
-        .context("Release is missing vodka-win64.zip")?;
+        .context("Release is missing poi-win64.zip")?;
     ensure!(
         allowed_update_url(asset_url),
         "Refusing download from an unknown host"
@@ -405,12 +451,12 @@ fn download_verified_zip(
     emit_progress(
         app,
         "downloading",
-        format!("Downloading VODKA v{}…", info.latest_version),
+        format!("Downloading POI v{}…", info.latest_version),
         0,
         info.asset_size,
     );
     let mut response = retry_interrupted_get(|| client.get(asset_url).send())
-        .context("Downloading vodka-win64.zip")?;
+        .context("Downloading poi-win64.zip")?;
     ensure!(
         response.status().is_success(),
         "Update download returned HTTP {}",
@@ -448,7 +494,7 @@ fn download_verified_zip(
             emit_progress(
                 app,
                 "downloading",
-                format!("Downloading VODKA v{}…", info.latest_version),
+                format!("Downloading POI v{}…", info.latest_version),
                 downloaded,
                 total,
             );
@@ -508,7 +554,7 @@ fn update_shader_name(name: &str) -> bool {
         )
 }
 
-/// Relative path allowed to be extracted from a VODKA release archive.
+/// Relative path allowed to be extracted from a POI release archive.
 /// Never touches `data/`, `cache/`, runtime DLL folders, `launcher-config.json`, or game files.
 fn allowed_release_entry(raw: &str) -> Option<PathBuf> {
     let normalized = raw.replace('\\', "/");
@@ -529,7 +575,7 @@ fn allowed_release_entry(raw: &str) -> Option<PathBuf> {
     let second = iter.next();
     match (first, second) {
         (
-            "vodka.exe" | "larp.exe" | "vodka-launcher.exe" | "LICENSE" | "README.md"
+            "poi.exe" | "larp.exe" | "poi-launcher.exe" | "LICENSE" | "README.md"
             | "CHANGELOG.md",
             None,
         ) => Some(clean),
@@ -643,7 +689,7 @@ fn restart_with_clean_pack(
     if stale.is_empty() {
         return restart();
     }
-    let backup = tempfile::Builder::new().prefix("vodka-previous-shaders-").tempdir_in(root)?;
+    let backup = tempfile::Builder::new().prefix("poi-previous-shaders-").tempdir_in(root)?;
     if stale.iter().any(|p| p == od) {
         fs::create_dir(backup.path().join("nvidia-od"))?;
     }
@@ -700,7 +746,7 @@ impl CloseGate {
 
     fn begin_install(&self) -> Result<std::sync::MutexGuard<'_, bool>> {
         let closing = self.0.try_lock().map_err(|_| anyhow!("Another update is in progress"))?;
-        ensure!(!*closing, "VODKA is closing");
+        ensure!(!*closing, "POI is closing");
         Ok(closing)
     }
 }
@@ -733,16 +779,16 @@ impl UpdateTarget<'_> {
             } else {
                 ensure!(
                     self.selected.file_name().is_some_and(|name| {
-                        name.eq_ignore_ascii_case("vodka.exe") || name.eq_ignore_ascii_case("larp.exe")
+                        name.eq_ignore_ascii_case("poi.exe") || name.eq_ignore_ascii_case("larp.exe")
                     }),
-                    "Select the VODKA executable (vodka.exe)"
+                    "Select the POI executable (poi.exe)"
                 );
                 crate::config::validate_path("larpExe", self.selected)?;
                 self.selected
             };
             exe.parent()
                 .filter(|dir| dir.is_absolute() && dir.is_dir())
-                .context("Could not determine VODKA install directory")?
+                .context("Could not determine POI install directory")?
                 .to_owned()
         };
         Ok(dir.canonicalize()?)
@@ -758,7 +804,7 @@ impl UpdateTarget<'_> {
         // A junction may now resolve to a different, equally valid install.
         ensure!(
             self.root()? == original_root,
-            "Could not determine VODKA install directory"
+            "Could not determine POI install directory"
         );
         // A different user's portable launcher can share either directory.
         // Hold both locks through replacement, restart and any rollback.
@@ -780,7 +826,7 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path, versio
         None => check()?,
     };
     if version.is_none() && !info.update_available {
-        bail!("VODKA v{} is already up to date", info.current_version);
+        bail!("POI v{} is already up to date", info.current_version);
     }
 
     let current_exe = std::env::current_exe().context("Locating current launcher executable")?;
@@ -824,7 +870,7 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path, versio
     emit_progress(
         app,
         "installing",
-        format!("Installing VODKA v{}…", info.latest_version),
+        format!("Installing POI v{}…", info.latest_version),
         0,
         None,
     );
@@ -834,7 +880,7 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path, versio
         emit_progress(
             app,
             "restarting",
-            format!("Installed v{} - restarting VODKA...", info.latest_version),
+            format!("Installed v{} - restarting POI...", info.latest_version),
             0,
             None,
         );
@@ -929,8 +975,8 @@ mod tests {
     #[test]
     fn cleanup_leaves_unrelated_backups_and_runners_untouched() {
         let folder = tempfile::tempdir().unwrap();
-        let old = folder.path().join("vodka-launcher.exe.old");
-        let runner = b"MZ...VODKA-BUILD-ID:123456789abc-20261212000000;";
+        let old = folder.path().join("poi-launcher.exe.old");
+        let runner = b"MZ...POI-BUILD-ID:123456789abc-20261212000000;";
         for data in [b"manual backup".as_slice(), runner.as_slice()] {
             fs::write(&old, data).unwrap();
             cleanup_backup(&old);
@@ -975,15 +1021,15 @@ mod tests {
     #[test]
     fn release_allowlist_excludes_win32_aliases() {
         for path in [
-            "vodka.exe.",
-            "vodka-launcher.exe ",
+            "poi.exe.",
+            "poi-launcher.exe ",
             "scripts/get-runtimes.ps1:stream",
             "scripts./get-runtimes.ps1",
             "scripts/get-runtimes.ps1.",
             "scripts/NUL",
             "licenses/CONOUT$",
             "scripts/COM1.txt",
-            "scripts/.. /vodka.exe",
+            "scripts/.. /poi.exe",
             "shader-replace/0123456789abcdef.pixel.dxil ",
             "shader-replace/LPT9.dxil",
             "shader-replace/0123456789abcdef.pixel.dxil::$DATA",
@@ -999,7 +1045,7 @@ mod tests {
 
     fn update_package() -> install::Package {
         let mut zip = zip::ZipWriter::new(tempfile::tempfile().unwrap());
-        for name in ["vodka.exe", "vodka-launcher.exe"] {
+        for name in ["poi.exe", "poi-launcher.exe"] {
             zip.start_file(name, SimpleFileOptions::default()).unwrap();
             zip.write_all(b"replacement").unwrap();
         }
@@ -1011,7 +1057,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let base = dir.path();
         let current = base.join("launcher.exe");
-        let runner = base.join("vodka.exe");
+        let runner = base.join("poi.exe");
         let other = base.join("other");
         fs::create_dir(&other).unwrap();
         fs::write(&current, b"launcher").unwrap();
@@ -1022,14 +1068,14 @@ mod tests {
             other.clone(),
             other.join("game.exe"),
             other.join("larp.exe"),
-            "vodka.exe".into(),
+            "poi.exe".into(),
         ] {
             assert!(UpdateTarget { selected: &path, ..target }.root().is_err());
         }
         let root = target.root().unwrap();
         assert_eq!(root, base.canonicalize().unwrap());
         // A valid runner in a different directory cannot authorize the original destination.
-        let changed = other.join("vodka.exe");
+        let changed = other.join("poi.exe");
         fs::write(&changed, b"other").unwrap();
         let redirected = UpdateTarget { selected: &changed, ..target };
         assert!(redirected.apply(&root, update_package(), |_| panic!()).is_err());
@@ -1050,7 +1096,7 @@ mod tests {
         fs::create_dir(&runner).unwrap();
         assert!(target.root().is_err());
         assert_eq!(fs::read(&current).unwrap(), b"launcher");
-        assert!(!base.join("vodka-launcher.exe").exists());
+        assert!(!base.join("poi-launcher.exe").exists());
     }
 
     #[test]
@@ -1060,7 +1106,7 @@ mod tests {
         let current = base.join("launcher.exe");
         let runtime = base.join("runtime");
         fs::create_dir(&runtime).unwrap();
-        let core = runtime.join("vodka.exe");
+        let core = runtime.join("poi.exe");
         fs::write(&current, b"launcher").unwrap();
         fs::write(&core, b"core").unwrap();
         let target = UpdateTarget { base, current: &current, selected: &core, rollback: false };
@@ -1088,7 +1134,7 @@ mod tests {
             let current = base.join("renamed.exe");
             fs::write(&current, b"launcher").unwrap();
             if rollback {
-                fs::write(base.join("vodka.exe"), b"original").unwrap();
+                fs::write(base.join("poi.exe"), b"original").unwrap();
             }
             let target = UpdateTarget { base, current: &current, selected: Path::new(""), rollback };
             let root = target.root().unwrap();
@@ -1098,8 +1144,8 @@ mod tests {
                 assert_eq!(fs::read(exe).unwrap(), b"replacement");
                 Ok(())
             }).unwrap();
-            assert_eq!(fs::read(base.join("vodka.exe")).unwrap(), b"replacement");
-            assert_eq!(fs::read(base.join("vodka-launcher.exe")).unwrap(), b"replacement");
+            assert_eq!(fs::read(base.join("poi.exe")).unwrap(), b"replacement");
+            assert_eq!(fs::read(base.join("poi-launcher.exe")).unwrap(), b"replacement");
             assert!(!base.join("launcher-config.json").exists());
         }
     }
@@ -1112,8 +1158,8 @@ mod tests {
             let current = base.join("portable.exe");
             let config = base.join("launcher-config.json");
             let runner = base.join("separate/larp.exe");
-            let core = runner.with_file_name("vodka.exe");
-            let launcher = runner.with_file_name("vodka-launcher.exe");
+            let core = runner.with_file_name("poi.exe");
+            let launcher = runner.with_file_name("poi-launcher.exe");
             fs::create_dir(base.join("separate")).unwrap();
             fs::write(&runner, b"legacy").unwrap();
             fs::write(&current, b"portable").unwrap();
@@ -1222,11 +1268,11 @@ mod tests {
     #[test]
     fn parses_sha256sums_lines() {
         let hash = "6d8e088e9e26c112fccf49f4655b974637f537947412da59fe8942ec71a720ae";
-        let text = format!("# release sums\n{hash}  vodka-win64.zip\n");
+        let text = format!("# release sums\n{hash}  poi-win64.zip\n");
         assert_eq!(parse_checksum(&text, ASSET_NAME).as_deref(), Some(hash));
-        let star = format!("{} *dist/vodka-win64.zip\n", hash.to_uppercase());
+        let star = format!("{} *dist/poi-win64.zip\n", hash.to_uppercase());
         assert_eq!(parse_checksum(&star, ASSET_NAME).as_deref(), Some(hash));
-        assert_eq!(parse_checksum("badhash  vodka-win64.zip", ASSET_NAME), None);
+        assert_eq!(parse_checksum("badhash  poi-win64.zip", ASSET_NAME), None);
     }
 
     #[test]
@@ -1238,7 +1284,7 @@ mod tests {
             (Some("new"), None),
         ] {
             let dir = tempfile::tempdir().unwrap();
-            let exe = dir.path().join("vodka.exe");
+            let exe = dir.path().join("poi.exe");
             let readme = dir.path().join("README.md");
             fs::write(&exe, b"installed").unwrap();
             fs::write(&readme, b"original").unwrap();
@@ -1248,11 +1294,11 @@ mod tests {
             writer.start_file("README.md", options).unwrap();
             writer.write_all(b"update").unwrap();
             if let Some(bytes) = launcher {
-                writer.start_file("vodka-launcher.exe", options).unwrap();
+                writer.start_file("poi-launcher.exe", options).unwrap();
                 writer.write_all(bytes.as_bytes()).unwrap();
             }
             if let Some(bytes) = core {
-                writer.start_file("vodka.exe", options).unwrap();
+                writer.start_file("poi.exe", options).unwrap();
                 writer.write_all(bytes.as_bytes()).unwrap();
             }
             assert!(apply_archive(writer.finish().unwrap(), dir.path()).is_err());
@@ -1264,14 +1310,14 @@ mod tests {
     #[test]
     fn corrupt_late_zip_member_leaves_the_installed_release_untouched() {
         let dir = tempfile::tempdir().unwrap();
-        let core = dir.path().join("vodka.exe");
+        let core = dir.path().join("poi.exe");
         fs::write(&core, b"installed").unwrap();
         let mut writer = zip::ZipWriter::new(tempfile::tempfile().unwrap());
         let options =
             SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
         for name in [
-            "vodka.exe",
-            "vodka-launcher.exe",
+            "poi.exe",
+            "poi-launcher.exe",
             "scripts/get-runtimes.ps1",
         ] {
             writer.start_file(name, options).unwrap();
@@ -1348,13 +1394,13 @@ mod tests {
     fn future_sidecars_install_roll_back_and_retire_with_the_incoming_pack() {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path();
-        let current = root.join("vodka-launcher.exe");
+        let current = root.join("poi-launcher.exe");
         fs::write(&current, b"launcher").unwrap();
         let shader = "shader-replace/0123456789abcdef.compute.dxil";
         let sidecar = "shader-replace/0123456789abcdef.compute.meta";
         let apply = |include: bool, fail: bool| {
             let mut zip = zip::ZipWriter::new(tempfile::tempfile().unwrap());
-            for name in ["vodka-launcher.exe", "vodka.exe", shader]
+            for name in ["poi-launcher.exe", "poi.exe", shader]
                 .into_iter()
                 .chain(include.then_some(sidecar))
             {
@@ -1397,16 +1443,16 @@ mod tests {
             crate::pcsetup::SHADOW_OD,
             ".shader-pack-version",
         ];
-        let current = root.join("vodka-launcher.exe");
+        let current = root.join("poi-launcher.exe");
         let new = "2dc364df5d3278b8.compute.dxil";
         for name in stale.into_iter().chain([new, "custom.dxil", "notes.txt"]) {
             fs::write(dir.join(name), name).unwrap();
         }
         fs::write(&current, b"original launcher").unwrap();
-        fs::write(root.join("vodka.exe"), b"original core").unwrap();
+        fs::write(root.join("poi.exe"), b"original core").unwrap();
         let attempt = |fail: bool| {
             let mut zip = zip::ZipWriter::new(tempfile::tempfile().unwrap());
-            for name in ["vodka-launcher.exe", "vodka.exe", &format!("shader-replace/{new}")] {
+            for name in ["poi-launcher.exe", "poi.exe", &format!("shader-replace/{new}")] {
                 zip.start_file(name, SimpleFileOptions::default()).unwrap();
                 zip.write_all(b"new").unwrap();
             }
@@ -1426,14 +1472,14 @@ mod tests {
         for name in stale.into_iter().chain([new]) {
             assert_eq!(fs::read(dir.join(name)).unwrap(), name.as_bytes());
         }
-        assert_eq!(fs::read(root.join("vodka.exe")).unwrap(), b"original core");
+        assert_eq!(fs::read(root.join("poi.exe")).unwrap(), b"original core");
         attempt(false).unwrap();
         assert!(stale.iter().all(|name| !dir.join(name).exists()));
         for name in ["custom.dxil", "notes.txt"] {
             assert_eq!(fs::read(dir.join(name)).unwrap(), name.as_bytes());
         }
         let backup = fs::read_dir(root).unwrap().flatten().find(|e| {
-            e.file_name().to_string_lossy().starts_with("vodka-previous-shaders-")
+            e.file_name().to_string_lossy().starts_with("poi-previous-shaders-")
         }).unwrap();
         assert_eq!(fs::read(backup.path().join(stale[0])).unwrap(), stale[0].as_bytes());
     }
@@ -1450,8 +1496,8 @@ mod tests {
                 zip.start_file(name, SimpleFileOptions::default()).unwrap();
                 zip.write_all(name.as_bytes()).unwrap();
             };
-            add("vodka.exe");
-            add("vodka-launcher.exe");
+            add("poi.exe");
+            add("poi-launcher.exe");
             add(&format!("{stem}.dxil"));
             if promoted {
                 for name in &sidecars {
@@ -1466,7 +1512,7 @@ mod tests {
         for name in &sidecars {
             assert_eq!(fs::read(root.join(name)).unwrap(), name.as_bytes());
         }
-        let current = root.join("vodka-launcher.exe");
+        let current = root.join("poi-launcher.exe");
         fs::write(&current, b"running launcher").unwrap();
         let failed = install::apply(package(false), root, Some(&current), |_| {
             assert!(sidecars.iter().all(|name| !root.join(name).exists()));
@@ -1501,9 +1547,9 @@ mod tests {
             let f = File::create(&zip_path).unwrap();
             let mut zw = zip::ZipWriter::new(f);
             let opts = SimpleFileOptions::default();
-            zw.start_file("vodka.exe", opts).unwrap();
-            zw.write_all(b"NEW-VODKA-CORE").unwrap();
-            zw.start_file("vodka-launcher.exe", opts).unwrap();
+            zw.start_file("poi.exe", opts).unwrap();
+            zw.write_all(b"NEW-POI-CORE").unwrap();
+            zw.start_file("poi-launcher.exe", opts).unwrap();
             zw.write_all(b"NEW-LAUNCHER").unwrap();
             zw.start_file("shader-replace/0123456789abcdef.pixel.dxil", opts)
                 .unwrap();
@@ -1516,11 +1562,11 @@ mod tests {
             zw.finish().unwrap();
         }
 
-        let (launcher, installed_vodka) =
+        let (launcher, installed_poi) =
             apply_archive(File::open(&zip_path).unwrap(), dir.path()).unwrap();
-        assert!(installed_vodka);
+        assert!(installed_poi);
         assert_eq!(launcher.as_deref(), Some(b"NEW-LAUNCHER".as_slice()));
-        assert_eq!(fs::read(dir.path().join("vodka.exe")).unwrap(), b"NEW-VODKA-CORE");
+        assert_eq!(fs::read(dir.path().join("poi.exe")).unwrap(), b"NEW-POI-CORE");
         assert_eq!(
             fs::read(dir.path().join("shader-replace/0123456789abcdef.pixel.dxil")).unwrap(),
             b"SHADER"
@@ -1539,17 +1585,17 @@ mod tests {
     #[test]
     fn allowed_github_hosts_rejects_untrusted_urls() {
         assert!(allowed_update_url(
-            "https://github.com/NateNeverTooLate/POI/releases/download/v0.2.0/vodka-win64.zip"
+            "https://github.com/NateNeverTooLate/POI/releases/download/v0.2.0/poi-win64.zip"
         ));
         assert!(allowed_update_url(
-            "https://objects.githubusercontent.com/abc/vodka-win64.zip"
+            "https://objects.githubusercontent.com/abc/poi-win64.zip"
         ));
         assert!(!allowed_update_url("http://github.com/NateNeverTooLate/POI"));
         assert!(allowed_update_url(
             "https://git.gtahub.st/attachments/0b5a598c-ceb8-453a-b96b-795148bcf850"
         ));
         assert!(!allowed_update_url("https://git.gtahub.st.evil.example/x.zip"));
-        assert!(!allowed_update_url("https://evil.example.com/vodka-win64.zip"));
+        assert!(!allowed_update_url("https://evil.example.com/poi-win64.zip"));
     }
 
     /// Network: `cargo test -- --ignored mirror_release_is_usable`.

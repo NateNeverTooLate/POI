@@ -4,18 +4,18 @@
 Collects preflight evidence only. Only Full with -BenchScript or -Virage launches the game.
 .DESCRIPTION
 Use the release DXC and a warm shader cache. Fast checks the build tree or the
-package selected by VODKA_SHADER_REPLACE_DIR. Full checks the executable's
+package selected by POI_SHADER_REPLACE_DIR. Full checks the executable's
 adjacent shader-replace directory. Supply a frozen cache from Base for runtime
 checks. Each run gets its own copy. -AllowShaderRebuild skips only the source
 guard. -DryRun checks inputs and repository changes without building or launching.
 Virage requires -VirageBaselineRun and the repository collector inputs in -VirageInputs.
 -VirageCaptureVisuals collects frames and video separately for docs/visual-regression.md.
 .EXAMPLE
-.\scripts\verify-release-gate.ps1 -Base $shippedSha -TargetDir F:\DevCaches\vodka-gate
+.\scripts\verify-release-gate.ps1 -Base $shippedSha -TargetDir F:\DevCaches\poi-gate
 .EXAMPLE
-.\scripts\verify-release-gate.ps1 -Base $shippedSha -Mode Full -ExePath F:\Build\vodka.exe -BenchScript F:\Tools\Run-Bench.ps1 -CacheSeed F:\Seeds\shipped
+.\scripts\verify-release-gate.ps1 -Base $shippedSha -Mode Full -ExePath F:\Build\poi.exe -BenchScript F:\Tools\Run-Bench.ps1 -CacheSeed F:\Seeds\shipped
 .EXAMPLE
-.\scripts\verify-release-gate.ps1 -Base $shippedSha -Mode Full -ExePath F:\Build\vodka.exe -Virage -VirageInputs $inputs -CacheSeed F:\Seeds\shipped -VirageBaselineRun F:\Runs\reference
+.\scripts\verify-release-gate.ps1 -Base $shippedSha -Mode Full -ExePath F:\Build\poi.exe -Virage -VirageInputs $inputs -CacheSeed F:\Seeds\shipped -VirageBaselineRun F:\Runs\reference
 #>
 [CmdletBinding()]
 param(
@@ -28,7 +28,7 @@ param(
     [switch]$AllowShaderRebuild,
     [switch]$DryRun,
     [switch]$Virage,
-    [string]$VirageWrapper = "$PSScriptRoot\virage\run-vodka-virage.ps1",
+    [string]$VirageWrapper = "$PSScriptRoot\virage\run-poi-virage.ps1",
     [hashtable]$VirageInputs,
     [string]$Review,
     [string]$VirageBaselineRun,
@@ -137,7 +137,7 @@ function Read-BenchResult([string[]]$Lines, [int]$Rain, [int[]]$GpuSamples) {
 }
 
 function Invoke-WithCache([scriptblock]$Action) {
-    if (Get-Process -Name 'vodka*', 'larp*' -ErrorAction Stop) {
+    if (Get-Process -Name 'poi*', 'larp*' -ErrorAction Stop) {
         throw 'Exit the active session before benchmarking.'
     }
     $bytes = (Get-ChildItem -LiteralPath $CacheSeed -Recurse -File -Force | Measure-Object Length -Sum).Sum
@@ -221,8 +221,8 @@ function Invoke-VirageRun([string]$Cache, [switch]$CaptureVisuals) {
         $options[$key] = $VirageInputs[$key]
     }
     $options.Role = 'B'
-    $options.Track = if ($VirageTrack) { $VirageTrack } else { 'vodka-gate' }
-    if ($CaptureVisuals -and $options.Track -eq 'vodka-gate') { $options.Track = 'vodka-visual-all-zones' }
+    $options.Track = if ($VirageTrack) { $VirageTrack } else { 'poi-gate' }
+    if ($CaptureVisuals -and $options.Track -eq 'poi-gate') { $options.Track = 'poi-visual-all-zones' }
     if ($CaptureVisuals) { $options.CaptureVisuals = $true; $options.CaptureVideo = $true }
     $global:LASTEXITCODE = 0
     & $VirageWrapper @options | Out-Host
@@ -348,7 +348,7 @@ foreach ($name in @('CARGO_HOME', 'RUSTUP_HOME', 'COREPACK_HOME', 'PNPM_HOME')) 
     $settings[$name] = if ($existing) { Get-WorkPath $existing } else { Join-Path $TargetDir $name }
 }
 if ($Mode -eq 'Full') {
-    $settings.VODKA_SHADER_REPLACE_DIR = Join-Path (Split-Path -Parent $ExePath) 'shader-replace'
+    $settings.POI_SHADER_REPLACE_DIR = Join-Path (Split-Path -Parent $ExePath) 'shader-replace'
 }
 $saved = @{}
 foreach ($name in $settings.Keys) { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
@@ -364,7 +364,7 @@ try {
     }
     New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
 
-    Invoke-Suite 'larp' @('--bin', 'vodka') 'rain::'
+    Invoke-Suite 'larp' @('--bin', 'poi') 'rain::'
     Invoke-Suite 'larp-gpu' @('--test', 'v072_cache_compat') ''
     foreach ($filter in @('barriers::', 'descriptor::', 'framewarp::', 'overlay::', 'pipeline::', 'vendor::', 'list::', 'draw::')) {
         Invoke-Suite 'larp-gpu' @('--lib') $filter

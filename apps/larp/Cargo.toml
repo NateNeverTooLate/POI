@@ -8,7 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "vodka"
+name = "poi"
 path = "src/main.rs"
 
 [dependencies]
@@ -49,7 +49,7 @@ tracy = ["larp-tracy/tracy"]
 # when asked for (`--features aftermath`).
 aftermath = ["larp-hle/aftermath"]
 # Periodically flush LLVM PGO counters during -Cprofile-generate training runs
-# (VODKA exits via TerminateProcess so atexit handlers do not run).
+# (POI exits via TerminateProcess so atexit handlers do not run).
 pgo-flush = []
 
 [lints]

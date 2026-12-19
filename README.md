@@ -19,10 +19,11 @@ What POI changes compared with VODKA:
 
 | | |
 |---|---|
-| **Own look** | New POI logo, a floating navigation card and a softer layout |
+| **Own look** | New POI logo, a floating top bar instead of a side rail, and smooth animations (switched off automatically if Windows is set to reduce motion) |
 | **GPU-aware colours** | Detects your graphics card on first run: NVIDIA = black + green, AMD = black + red, Intel = black + blue |
 | **Older-GPU notice** | Recognises RX 400/500 (Polaris) cards such as the RX 580 and tells you honestly what to expect |
-| **Own updates** | The launcher checks *this* repository for new POI releases, not VODKA's |
+| **Own updates** | The launcher checks *this* repository for new POI releases. It also watches the upstream engine and tells you when a newer engine version exists |
+| **Ultra low preset** | **Settings → Experimental → Apply Ultra low** sets quality options to their lowest values for very weak PCs |
 | **One-click installer** | `POI-Setup.exe`, built automatically by GitHub Actions from this source |
 
 The underlying runtime still does the heavy lifting: runtime downloads with hash checks, **Repair**, the **PC Setup** health check, controller and graphics settings, and mods all work as they do in VODKA.
@@ -63,9 +64,7 @@ The runtime has **hard requirements**. If your graphics card is missing one, the
 4. Run `POI-Setup.exe`. Windows SmartScreen may warn that the publisher is unknown, because the installer is not code-signed. If the hash matched, choose **More info → Run anyway**.
 5. Pick an install folder (a dedicated folder is best) and finish the wizard.
 
-**Prefer portable?** Download `vodka-win64.zip`, extract it somewhere writable (not inside your game folder), and run the launcher. To keep settings next to the program, create an empty file named `vodka-portable.txt` beside `vodka-launcher.exe` before the first launch.
-
-> The program files inside the download still carry upstream names such as `vodka.exe` and `vodka-launcher.exe`. That is intentional: it keeps POI compatible with the upstream engine.
+**Prefer portable?** Download `poi-win64.zip`, extract it somewhere writable (not inside your game folder), and run the launcher. To keep settings next to the program, create an empty file named `poi-portable.txt` beside `poi-launcher.exe` before the first launch.
 
 ---
 

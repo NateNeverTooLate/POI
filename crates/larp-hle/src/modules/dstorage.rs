@@ -2017,7 +2017,7 @@ fn read_exact_at(file: &std::fs::File, out: &mut [u8], offset: u64) -> Result<()
     read_exact_with(out, offset, |buf, at| file.seek_read(buf, at), inflate_cache::release_decoded)
 }
 
-// Recovery and regression cases adapted from Elijah-J, vodka PR #2619.
+// Recovery and regression cases adapted from Elijah-J, poi PR #2619.
 #[inline]
 fn read_exact_with(
     out: &mut [u8],

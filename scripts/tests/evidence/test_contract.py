@@ -92,7 +92,7 @@ class Contract(unittest.TestCase):
         archive = Path(shutil.make_archive(str(self.root / "build"), "zip", root))
         proof.verify_package(pkg, archive)
         zip_ref = proof.reference(self.root, archive.name, "zip")
-        for name in ("../file", "VODKA.EXE", "C:/x", "a\\b", "bad "):
+        for name in ("../file", "POI.EXE", "C:/x", "a\\b", "bad "):
             broken = self.root / "bad.zip"
             shutil.copyfile(archive, broken)
             with zipfile.ZipFile(broken, "a") as stream:
@@ -120,7 +120,7 @@ class Contract(unittest.TestCase):
             if change == "removed":
                 renamed.unlink()
             if change == "added":
-                path.write_bytes(b"inert VODKA-BUILD-ID: fixture ashader-replace/base.dxil")
+                path.write_bytes(b"inert POI-BUILD-ID: fixture ashader-replace/base.dxil")
                 renamed.write_bytes(b"extra")
             with self.subTest(change=change), self.assertRaises(ValueError):
                 proof.verify_package(pkg, root)

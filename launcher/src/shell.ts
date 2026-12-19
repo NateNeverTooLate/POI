@@ -1,9 +1,9 @@
 import { requiredSetupFailure, syncRunnerControls } from './runner-settings'
 import { actionbar, requestPlayAfterFocus, updateActionbar, updateTopbarLiveChip } from './actionbar'
-import { applyGraphicsPreset } from './graphics-presets'
+import { applyGraphicsPreset, applyUltraLow } from './graphics-presets'
 import { handleFitAction } from './vram-fit'
 import { setPlayWhenDone } from './preparation'
-import { checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, showPreviousVersions, showUpdate, updateLocksClose, updateMenu } from './updates'
+import { checkUpstream, checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, showPreviousVersions, showUpdate, updateLocksClose, updateMenu } from './updates'
 import { icons, pathsReady } from './controls'
 import { flashCopied, renderNotice, setNotice, updateSyncPill } from './feedback'
 import { setLanguage, t } from './i18n'
@@ -92,7 +92,7 @@ function getTopbarSubtitle(): string {
     case 'Mods':
       return t('Changes apply the next time you play.')
     case 'Saves':
-      return t('VODKA backs up your saves before every import or update.')
+      return t('POI backs up your saves before every import or update.')
     case 'Logs':
       return ''
   }
@@ -568,6 +568,9 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     case 'install-dlss-fg':
       await installRuntimeIds(dlssFgStackState().missingIds)
       break
+    case 'apply-ultra-low':
+      applyUltraLow()
+      break
     case 'reload-settings':
       await refreshSettings(true)
       break
@@ -625,6 +628,9 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     }
     case 'open-logs':
       await invoke<void>('open_logs')
+      break
+    case 'open-upstream':
+      await invoke<void>('open_link', { name: 'upstream-releases' })
       break
     case 'open-link':
       await invoke<void>('open_link', { name: triggerBtn?.dataset.link ?? '' })
@@ -817,6 +823,7 @@ export {
   applyTokenColorChange,
   changeLanguage,
   checkForUpdates,
+  checkUpstream,
   drawPaletteDrawer,
   drawUpdateUi,
   getTopbarSubtitle,

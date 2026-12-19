@@ -6,7 +6,7 @@ A step-by-step walkthrough for installing, setting up and fixing POI. If you onl
 
 **Installer (recommended):** download `POI-Setup.exe` and `SHA256SUMS.txt` from the same [release](https://github.com/NateNeverTooLate/POI/releases), compare the hash (`Get-FileHash -Algorithm SHA256 .\POI-Setup.exe`), then run it. It installs for your user only and does not need administrator rights.
 
-**Portable zip:** extract `vodka-win64.zip` to a writable folder. Keep `vodka-launcher.exe` beside `vodka.exe`. Add an empty `vodka-portable.txt` next to the launcher before first launch to keep settings in that folder.
+**Portable zip:** extract `poi-win64.zip` to a writable folder. Keep `poi-launcher.exe` beside `poi.exe`. Add an empty `poi-portable.txt` next to the launcher before first launch to keep settings in that folder.
 
 **Uninstalling:** use *Apps → Installed apps* in Windows. Your game files and saves are not touched.
 
@@ -50,6 +50,10 @@ Honest expectations:
 - An SSD helps a lot with streaming and stutter. A hard disk will struggle.
 
 ## 7. Updating and going back
+
+POI also checks the upstream engine it is built on. If a newer engine release appears, a notice offers to open its release notes. It never installs anything by itself; the new engine arrives in a future POI update.
+
+**Ultra low preset:** *Settings → Experimental → Apply Ultra low* sets texture detail, draw distance, crowds, traffic, resolution and screen effects to their lowest values, picks the lowest upscaler mode and turns frame generation off. Raise things one at a time afterwards.
 
 POI checks the POI releases page for newer versions. **Settings → Game & Paths → Previous versions** lets you roll back to an earlier release. Your game files, saves and caches stay in place.
 

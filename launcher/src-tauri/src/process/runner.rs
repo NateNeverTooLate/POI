@@ -2,7 +2,7 @@ use super::*;
 
 /// Warns in Logs before Play / Prepare Shaders when foreign
 /// files (such as Victory/ReVictory or LarpCity shader packs) are mixed into
-/// VODKA's `shader-replace/` folder.
+/// POI's `shader-replace/` folder.
 pub(super) fn warn_foreign_shaders(config: &Config, root: &Path, output: &mut Output) {
     let Some(dir) = crate::pcsetup::resolve_shader_replace_dir(config, root) else {
         return;
@@ -334,7 +334,7 @@ impl Runner {
         if fallback {
             ensure!(
                 mode != "balanced",
-                "Balanced requires a newer VODKA core. Update or choose Fast or Full."
+                "Balanced requires a newer POI core. Update or choose Fast or Full."
             );
         }
         Ok(fallback)

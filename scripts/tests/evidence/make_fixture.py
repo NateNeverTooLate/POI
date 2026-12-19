@@ -20,7 +20,7 @@ import review
 cmp = importlib.import_module("compare-virage-runs")
 HZ = 1_000_000
 REV = "a" * 40
-os.environ["VODKA_EVIDENCE_FIXTURE"] = "1"
+os.environ["POI_EVIDENCE_FIXTURE"] = "1"
 
 
 def scratch():
@@ -33,12 +33,12 @@ def uid(n):
 
 def package(root, variant="a"):
     root.mkdir(exist_ok=True)
-    for name in ("vodka.exe", "vodka-launcher.exe", "shader-replace/base.dxil",
+    for name in ("poi.exe", "poi-launcher.exe", "shader-replace/base.dxil",
                  "shader-replace/nvidia-od/test.dxil"):
         path = root / name
         path.parent.mkdir(exist_ok=True, parents=True)
         if not path.exists():
-            path.write_bytes(("inert VODKA-BUILD-ID: fixture " + variant + name).encode())
+            path.write_bytes(("inert POI-BUILD-ID: fixture " + variant + name).encode())
     return proof.package(root, variant * 40, "fixture", "0.7.8")
 
 
@@ -117,8 +117,8 @@ def schedule(root, p, hitches, house_stalls, extra_us):
     events.append(event("finish", "session", start))
     (root / "scenario.jsonl").write_bytes(b"".join(proof.canonical(x) + b"\n" for x in events))
     dll = cmp.LOCK["tools"]["local/tools/virage.dll"]
-    exe = next(f["sha256"] for f in p["package"]["files"] if f["path"] == "vodka.exe")
-    env = ["LARP_RAIN_FIX", "LARP_WEATHER"] if name == "vodka-rain-gate" else []
+    exe = next(f["sha256"] for f in p["package"]["files"] if f["path"] == "poi.exe")
+    env = ["LARP_RAIN_FIX", "LARP_WEATHER"] if name == "poi-rain-gate" else []
     return dict(schema=2, id=p["runId"], status="complete", track=p["track"], passes=passes,
                 scenario=dict(events=events), summary=summary(all_ticks), save_mode="direct",
                 frame_source=cmp.FRAME_SOURCE, boot_dll_sha256=dll, title_settings_sha256="c" * 64,
@@ -167,7 +167,7 @@ def rehash(root, doc=None):
     return doc
 
 
-def run(root, n, role="A", mode="scored", track="vodka-rain-gate", hitches=0, lazy=False,
+def run(root, n, role="A", mode="scored", track="poi-rain-gate", hitches=0, lazy=False,
         *, house_stalls=0, extra_us=0):
     root.mkdir(parents=True)
     pkg = package(root.parent / ("pkg-b" if role == "B" else "pkg-a"), "b" if role == "B" else "a")

@@ -237,11 +237,11 @@ fn report(
     let exe = &config.paths.larp_exe;
     let root = process::runtime_dir(exe).ok();
     let build = root.as_ref().and_then(|_| updater::installed_build_id(exe));
-    let launcher_build = env!("VODKA_BUILD_ID");
+    let launcher_build = env!("POI_BUILD_ID");
     let version = updater::CURRENT_VERSION;
     let runtime = runtime_version(build.as_deref(), launcher_build, version);
     let mut text = format!(
-        "VODKA diagnostics\nLauncher {version} (build {launcher_build})\nRuntime {runtime} (build {})\n\
+        "POI diagnostics\nLauncher {version} (build {launcher_build})\nRuntime {runtime} (build {})\n\
          OS: {}\n{}\nLogical cores: {}\n",
         build.as_deref().unwrap_or(UNKNOWN),
         scrub.line(&hw.os),

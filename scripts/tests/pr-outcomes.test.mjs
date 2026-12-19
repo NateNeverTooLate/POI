@@ -9,7 +9,7 @@ import { recordOutcome, finishTask, reportEvent } from '../outcomes.mjs'
 
 const event = { kind: 'review', task: 'repo/pr/1928/review', revision: 'a'.repeat(40), verification: 'passed' }
 function log(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'vodka-test-'))
+  const dir = mkdtempSync(join(tmpdir(), 'poi-test-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const file = join(dir, 'outcomes.jsonl')
   return { file, write: e => recordOutcome({ ...event, ...e }, { file }),

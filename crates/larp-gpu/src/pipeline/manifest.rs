@@ -5,7 +5,7 @@
 //! describing its host pipeline (`HostPipeline::new`) to learn that name.
 //!
 //! Ported from LarpCity (`gamingwithhomie69/larpcity` `pipeline/manifest.rs`,
-//! GPL-3.0-or-later) and adapted to VODKA's shader-cache identity and runtime
+//! GPL-3.0-or-later) and adapted to POI's shader-cache identity and runtime
 //! switches. Per-identity storage adapted from wh0am-i
 //! (skuza-oss/vodka#1314).
 //!
@@ -106,7 +106,7 @@ const RUNTIME_ONLY: &[&str] = &[
     "LARP_SEND_AS_PREPARED_MIN_WEIGHT",
     "LARP_SEND_AS_PREPARED_MAX_INFLIGHT",
     "LARP_DEFER_CLOSE",
-    "VODKA_BATCH_DETILE",
+    "POI_BATCH_DETILE",
     "LARP_SYNC_LOG",
     "LARP_NV_COMPILER_PRIO",
     "LARP_LAZY_PIPELINES",

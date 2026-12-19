@@ -98,7 +98,7 @@ function gameRows(): string {
     <div class="flat-rows">
       <div class="setting-row" data-row-key="version">
         <div class="setting-info">
-          <span class="setting-label">${tx('VODKA version')}</span>
+          <span class="setting-label">${tx('POI version')}</span>
         </div>
         <div class="setting-control-cell">
           ${state.boot?.platform?.updateMode === 'manual'
@@ -168,6 +168,13 @@ export function renderSection(section: Section, filtering: boolean): string {
       return `<div class="experimental-warning" role="note">
           <strong>${tx('Untested engine settings')}</strong>
           ${tx('Untested on PC. May cause rendering errors.')}
+        </div>
+        <div class="poi-preset-card">
+          <div>
+            <strong>${tx('Ultra low preset')}</strong>
+            <p>${tx('Sets texture detail, draw distance, crowds, traffic, resolution and screen effects to their lowest values and uses the lowest upscaler mode with frame generation off. Use it on very weak PCs, then raise settings one at a time.')}</p>
+          </div>
+          <button type="button" class="btn" data-action="apply-ultra-low">${tx('Apply Ultra low')}</button>
         </div>` + advancedGroups.map(label => {
           const keys = section.keys.filter(key => advancedGroup(state.definitions.get(key)!) === label)
           return keys.length ? group(label, fields(keys)) : ''
