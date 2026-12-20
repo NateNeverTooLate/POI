@@ -27,6 +27,23 @@ Unicode True
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
 !define APP_KEY "Software\${APP_NAME}"
 
+; Version resource shown in file properties and installer prompts. (Windows only
+; shows a verified publisher once the installer is code-signed.)
+!searchparse /noerrors "${VERSION}" "" VER_A "." VER_B "." VER_C
+!ifdef VER_C
+  !searchparse /noerrors "${VER_C}" "" VER_P "-"
+  !ifndef VER_P
+    !define VER_P "${VER_C}"
+  !endif
+  VIProductVersion "${VER_A}.${VER_B}.${VER_P}.0"
+  VIAddVersionKey "FileVersion" "${VERSION}"
+  VIAddVersionKey "ProductVersion" "${VERSION}"
+!endif
+VIAddVersionKey "ProductName" "${APP_NAME}"
+VIAddVersionKey "CompanyName" "${PUBLISHER}"
+VIAddVersionKey "FileDescription" "${APP_NAME} (Porting Over Interpreter) Setup"
+VIAddVersionKey "LegalCopyright" "GPL-3.0-or-later. Copyright Nate and contributors"
+
 Name "${APP_NAME} ${VERSION}"
 OutFile "${OUTFILE}"
 InstallDir "$LOCALAPPDATA\${APP_NAME}"

@@ -51,6 +51,14 @@ Honest expectations:
 
 ## 7. Updating and going back
 
+POI checks this repository's releases when it starts and shows an **Update** banner when a newer version exists. It also watches the upstream engine it is built on. If a newer engine release appears, the version menu (bottom left) gets an **Engine vX released upstream** entry that opens its release notes. Nothing from upstream is installed automatically.
+
+**Install all:** *System → Runtimes → Install all* downloads every runtime that is missing or damaged, including the optional ones. *Install recommended* stays available for just the files your GPU needs.
+
+**Quality levels:** *Settings → Experimental → Quality levels* offers Ultra low, Low, Medium, High and Ultra high. Each moves every quality option to the same point of its range. Ultra low also uses the lowest upscaler mode with frame generation off; Ultra high uses the Series X profile. Use **Undo** on the Graphics page to go back.
+
+**HDD boost:** *Settings → Behavior → HDD boost (experimental)* reads the game's largest data files once, in order, when you press Play, so Windows keeps them in its file cache. It only reads, uses at most 40% of the free RAM (never more than 8 GB, and nothing if under 4 GB is free) and may help loading from a hard disk. Moving the game and the shader cache to an SSD helps much more.
+
 POI also checks the upstream engine it is built on. If a newer engine release appears, a notice offers to open its release notes. It never installs anything by itself; the new engine arrives in a future POI update.
 
 **Ultra low preset:** *Settings → Experimental → Apply Ultra low* sets texture detail, draw distance, crowds, traffic, resolution and screen effects to their lowest values, picks the lowest upscaler mode and turns frame generation off. Raise things one at a time afterwards.
@@ -59,7 +67,7 @@ POI checks the POI releases page for newer versions. **Settings → Game & Paths
 
 ## 8. Mods, controllers and extras
 
-These come from the upstream engine and work the same way. The upstream documentation is kept in [VODKA-UPSTREAM-README.md](VODKA-UPSTREAM-README.md): HDR, ultrawide, keyboard and mouse controls, DLSS frame generation, mods and the command line.
+These come from the upstream engine and work the same way. The upstream documentation is kept in [UPSTREAM-README.md](UPSTREAM-README.md): HDR, ultrawide, keyboard and mouse controls, DLSS frame generation, mods and the command line.
 
 ## 9. Common problems
 

@@ -3,11 +3,17 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to create (e.g. v0.1.0)'
+        description: 'Release tag to create. Use the app version, e.g. v0.8.1'
         required: true
-        default: 'v0.1.0'
+        default: 'v0.8.1'
 permissions:
   contents: write
+env:
+  # Optional code signing. Add these as repository secrets to sign the installer:
+  #   SIGN_PFX_BASE64   base64 of your code-signing certificate (.pfx)
+  #   SIGN_PFX_PASSWORD password of that certificate
+  SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
+  SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
 jobs:
   build:
     runs-on: windows-latest
@@ -33,16 +39,27 @@ jobs:
             Set-Content -Path $f -Value ("packages:`n  - .`n" + $text) -NoNewline
           }
           Get-Content $f
-      - name: Show which icon will be embedded
-        shell: pwsh
-        run: |
           Get-FileHash -Algorithm SHA256 launcher/src-tauri/icons/icon.ico | Format-List
-          (Get-Item launcher/src-tauri/icons/icon.ico).Length
       - name: Build release (portable zip + installer)
         shell: pwsh
         run: |
           $env:PATH += ';C:\Program Files (x86)\NSIS'
           .\scripts\build-release.ps1 -AllowDirty
+      - name: Sign installer (only if a certificate secret is set)
+        if: ${{ env.SIGN_PFX_BASE64 != '' }}
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP 'sign.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGN_PFX_BASE64))
+          $signtool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Sort-Object FullName | Select-Object -Last 1
+          $setup = Get-Item dist\POI-Setup.exe
+          & $signtool.FullName sign /fd SHA256 /f $pfx /p $env:SIGN_PFX_PASSWORD /tr http://timestamp.digicert.com /td SHA256 /d "POI" $setup.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'signtool failed' }
+          Remove-Item $pfx
+          # The signature changes the file, so refresh its line in the checksum list.
+          $hash = (Get-FileHash -Algorithm SHA256 $setup.FullName).Hash.ToLowerInvariant()
+          $sums = Get-Content dist\SHA256SUMS.txt | ForEach-Object { if ($_ -match 'POI-Setup\.exe$') { "$hash  POI-Setup.exe" } else { $_ } }
+          Set-Content dist\SHA256SUMS.txt $sums -Encoding ascii
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:

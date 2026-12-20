@@ -4,9 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>POI</title>
+  <link rel="icon" type="image/svg+xml" href="/brand/poi.svg">
+  <link rel="stylesheet" href="/boot-splash.css">
 </head>
 <body>
   <div id="app"></div>
+  <div id="boot-splash" class="boot-splash" aria-hidden="true" data-tauri-drag-region>
+    <div class="boot-splash-lockup">
+      <svg class="boot-splash-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="124" height="124" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="27.5" stroke="var(--accent, #5eead4)" stroke-width="3" opacity=".3"/><path d="M32 4.5A27.5 27.5 0 0 1 55.8 18.2" stroke="var(--accent, #5eead4)" stroke-width="3.4" stroke-linecap="round"/><path d="M20 45V20h9a7 7 0 0 1 0 14h-9" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 20v25" stroke="var(--accent, #5eead4)" stroke-width="4.4" stroke-linecap="round"/></svg>
+      <span class="boot-splash-word">POI</span>
+    </div>
+  </div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

@@ -42,11 +42,55 @@ function updateMenu(): string {
       <button type="button" data-action="review-update" id="menu-update" hidden></button>
       <button type="button" data-action="check-update" id="menu-check">${icons.refresh}${tx('Check for updates')}</button>
       <button type="button" data-action="previous-versions" id="menu-versions">${icons.revert}${tx('Other versions')}</button>
+      <button type="button" data-action="open-upstream" id="menu-upstream" hidden></button>
       <p role="status" id="update-result" hidden></p>`}
     </div>`
 }
 
+export function positionUpdateMenu(): void {
+  const menu = el('update-menu')
+  const trigger = el('rail-update-btn')
+  if (!menu?.matches(':popover-open') || !trigger) return
+  const anchor = trigger.getBoundingClientRect()
+  const { width, height } = menu.getBoundingClientRect()
+  const margin = 12
+  const gap = 6
+  const left = document.documentElement.dir === 'rtl' ? anchor.right - width : anchor.left
+  const above = anchor.top - height - gap
+  const below = anchor.bottom + gap
+  const top = above >= margin || anchor.top > window.innerHeight - anchor.bottom ? above : below
+  menu.style.left = Math.max(margin, Math.min(left, window.innerWidth - width - margin)) + 'px'
+  menu.style.top = Math.max(margin, Math.min(top, window.innerHeight - height - margin)) + 'px'
+}
+
+type UpstreamInfo = { newer: boolean; latestVersion: string; baseVersion: string }
+let upstream: UpstreamInfo | undefined
+
+function drawUpstreamMenu(): void {
+  const item = el<HTMLButtonElement>('menu-upstream')
+  if (!item) return
+  item.hidden = !upstream?.newer
+  if (upstream?.newer) item.innerHTML = icons.download + tx('Engine v{0} released upstream', upstream.latestVersion)
+}
+
+/** Read-only: tells the user when the upstream engine POI is built on has a newer release. */
+async function checkUpstream(): Promise<void> {
+  try {
+    upstream = await invoke<UpstreamInfo>('check_upstream')
+    drawUpstreamMenu()
+    if (!upstream.newer) return
+    setNotice(
+      t('A newer engine release (v{0}) is available upstream. POI is built on v{1}. Open the release notes to see what changed; POI will pick it up in a future update.', upstream.latestVersion, upstream.baseVersion),
+      false,
+      [{ label: t('Open upstream release notes'), action: 'open-upstream' }],
+    )
+  } catch {
+    // Offline or rate limited: stay silent, this check is optional.
+  }
+}
+
 function drawUpdateUi(): void {
+  drawUpstreamMenu()
   const close = document.querySelector<HTMLButtonElement>('[data-action="win-close"]')
   if (close) close.disabled = updateLocksClose()
   const info = state.updateInfo
@@ -55,12 +99,11 @@ function drawUpdateUi(): void {
   const rail = el<HTMLButtonElement>('rail-update-btn')
   if (rail) {
     rail.disabled = state.updateInstalling
-    rail.classList.toggle('has-update', !!available)
+    rail.classList.toggle('has-update', !!available && !state.updateInstalling)
     const label = state.updateInstalling ? t('Updating…') : state.updateChecking ? t('Checking…')
-      : available ? t('Update v{0}', available.latestVersion) : t('Updates')
-    rail.innerHTML = `<bdi dir="ltr" class="rail-update-ver">v${esc(version)}</bdi><span class="rail-update-label">${esc(label)}</span>
-      ${available ? `<span class="compact-update">${icons.download}<bdi dir="ltr">v${esc(available.latestVersion)}</bdi></span>` : ''}`
-    rail.title = `POI v${version} · ${available ? t('Update v{0}', available.latestVersion) : label}`
+      : available ? t('Update v{0}', available.latestVersion) : state.boot.platform?.updateMode === 'manual' ? t('Updates') : t('Check for updates')
+    rail.innerHTML = `<bdi dir="ltr" class="rail-update-ver">v${esc(version)}</bdi><span class="rail-update-label">${esc(label)}</span>`
+    rail.title = `POI v${version} · ${label}`
     rail.setAttribute('aria-label', rail.title)
   }
   const review = el<HTMLButtonElement>('menu-update')
@@ -297,6 +340,7 @@ async function installUpdate(version?: string): Promise<void> {
   state.updateProgress = { stage: 'checking', message: 'Starting update…', bytes: 0, total: null }
   views.updateChrome()
   try {
+    if (state.runtimeAuto?.active) await state.runtimeAuto.stop()
     await flushPendingWrites()
     await invoke<UpdateInfo>('install_update', { larpExe: state.config.paths.larpExe, version: version ?? null })
   } catch (error) {
@@ -304,27 +348,7 @@ async function installUpdate(version?: string): Promise<void> {
     state.updateProgress = undefined
     setNotice(error, true)
     views.updateChrome()
-  }
-}
-
-const upstreamKey = 'poi.upstreamSeen'
-
-/** Read-only: tells the user when the upstream engine POI is built on has a newer release. */
-async function checkUpstream(): Promise<void> {
-  try {
-    const info = await invoke<{ newer: boolean; latestVersion: string; baseVersion: string }>('check_upstream')
-    if (!info.newer) return
-    let seen: string | null = null
-    try { seen = localStorage.getItem(upstreamKey) } catch { /* session only */ }
-    if (seen === info.latestVersion) return
-    try { localStorage.setItem(upstreamKey, info.latestVersion) } catch { /* session only */ }
-    setNotice(
-      t('A newer engine release (v{0}) is available upstream. POI is built on v{1}. Open the release notes to see what changed; POI will pick it up in a future update.', info.latestVersion, info.baseVersion),
-      false,
-      [{ label: t('Open upstream release notes'), action: 'open-upstream' }],
-    )
-  } catch {
-    // Offline or rate limited: stay silent, this check is optional.
+    state.runtimeAuto?.settled()
   }
 }
 

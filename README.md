@@ -13,17 +13,19 @@
 
 ## What is POI?
 
-POI is my personal fork of **[VODKA](https://github.com/skuza-oss/vodka)** by skuza-oss, which itself builds on the open-source `larp` Xbox Series compatibility layer. It uses the same engine underneath, with a new interface, a new setup flow and my own defaults on top.
+POI is my personal fork of **[VODKA](https://github.com/skuza-oss/vodka)** by skuza-oss (currently based on engine **0.8.1**), which itself builds on the open-source `larp` Xbox Series compatibility layer. It uses the same engine underneath, with a new interface, a new setup flow and my own defaults on top.
 
 What POI changes compared with VODKA:
 
 | | |
 |---|---|
-| **Own look** | New POI logo, a floating top bar instead of a side rail, and smooth animations (switched off automatically if Windows is set to reduce motion) |
+| **Own look** | New POI logo, a floating glass header with a glowing capsule navigation, and smooth animations (switched off automatically if Windows is set to reduce motion) |
 | **GPU-aware colours** | Detects your graphics card on first run: NVIDIA = black + green, AMD = black + red, Intel = black + blue |
 | **Older-GPU notice** | Recognises RX 400/500 (Polaris) cards such as the RX 580 and tells you honestly what to expect |
-| **Own updates** | The launcher checks *this* repository for new POI releases. It also watches the upstream engine and tells you when a newer engine version exists |
-| **Ultra low preset** | **Settings → Experimental → Apply Ultra low** sets quality options to their lowest values for very weak PCs |
+| **Two update watchers** | POI checks *this* repository for new POI releases and prompts you. It also watches the upstream engine and tells you when a newer engine exists |
+| **Install all** | **System → Runtimes → Install all** downloads every runtime that is missing or damaged, not just the recommended ones |
+| **Quality levels** | **Settings → Experimental → Quality levels**: Ultra low, Low, Medium, High and Ultra high set every quality option to the same point of its range, with Undo |
+| **HDD boost** | **Settings → Behavior → HDD boost (experimental)** reads the game's biggest data files once before launch so Windows keeps them in memory (read-only, uses spare RAM only) |
 | **One-click installer** | `POI-Setup.exe`, built automatically by GitHub Actions from this source |
 
 The underlying runtime still does the heavy lifting: runtime downloads with hash checks, **Repair**, the **PC Setup** health check, controller and graphics settings, and mods all work as they do in VODKA.
@@ -86,12 +88,22 @@ No local tools needed. GitHub builds it for you:
 
 1. Fork or use this repository.
 2. Go to **Actions → Build POI (Windows installer) → Run workflow**.
-3. Enter a version tag such as `v0.1.0` and start it.
+3. Enter a version tag that matches the app version, such as `v0.8.1` and start it.
 4. When it finishes (about 20-40 minutes), the **Releases** page lists `POI-Setup.exe`, the portable zip and `SHA256SUMS.txt`.
 
-To build locally on Windows you need Rust (see `rust-toolchain.toml`), pnpm 9+, NSIS and WebView2, then run `scripts\build-release.ps1`.
+To build locally on Windows you need Rust (see `rust-toolchain.toml`), pnpm 11, NSIS and WebView2, then run `scripts\build-release.ps1`.
 
 ---
+
+## Updates
+
+- **POI updates** come from this repository's Releases. On start, POI compares its version with the newest release here and shows an **Update** banner when yours is newer.
+- **Engine updates** are watched upstream. When the engine POI is built on gets a newer release, a notice and a menu entry (click the version button, bottom left) open its release notes. POI never installs upstream builds by itself, because that would replace POI; new engine versions arrive in a new POI release.
+- **Publishing a release (for the maintainer):** run `scripts\bump-version.ps1 -Version 0.8.2`, commit, then run **Actions → Build POI (Windows installer)** with tag `v0.8.2`. Each release needs a higher version than the last, or installed copies will not see it as an update.
+
+## Windows "Unknown publisher" prompts
+
+Windows only shows a publisher name for programs that are **code-signed** with a certificate from a trusted authority. A licence file or version info does not change that. POI ships with proper version information, and the build workflow signs `POI-Setup.exe` automatically when you add the repository secrets `SIGN_PFX_BASE64` and `SIGN_PFX_PASSWORD` (a certificate you obtained from a certificate authority or a signing service for open-source projects).
 
 ## Troubleshooting
 
@@ -109,7 +121,7 @@ To build locally on Windows you need Rust (see `rust-toolchain.toml`), pnpm 9+, 
 ## Credits and licence
 
 - **POI** by **Nate** ([@NateNeverTooLate](https://github.com/NateNeverTooLate)).
-- Based on **[VODKA](https://github.com/skuza-oss/vodka)** by **skuza-oss** and its contributors, and on the **larp** compatibility layer. Their original README is kept in [`docs/VODKA-UPSTREAM-README.md`](docs/VODKA-UPSTREAM-README.md) for the full feature reference.
+- Based on **[VODKA](https://github.com/skuza-oss/vodka)** by **skuza-oss** and its contributors, and on the **larp** compatibility layer. Their original README is kept in [`docs/UPSTREAM-README.md`](docs/UPSTREAM-README.md) for the full feature reference.
 - Ultrawide support is **VI-Ultrawide** by outcome; DLSS frame generation uses **MFG-Unlocker**; see the upstream README for other credits.
 
 POI is free software under the **GNU General Public License v3.0 or later**, the same licence as the code it is based on. See [`LICENSE`](LICENSE). You may use, study and modify it, and if you distribute it you must also share the source under the same licence and keep the original copyright and attribution notices.
