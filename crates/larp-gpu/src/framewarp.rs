@@ -14,8 +14,8 @@
 //!   slow-pan smoother (`mouse_rate`, exact/rate blend), warp timing
 //!   normalization (`span`), `slow_fade`, the eased calibrator weight and the
 //!   enabled-mode defaults are adapted from `tomk134/vodka-fw` Build 21
-//!   (commit `0ede3b2`, `patches/poi-v0.7.3-framewarp.patch`,
-//!   GPL-3.0-or-later) by tomk134 (`tomgks#1371` on Fluxer). POI keeps its
+//!   (commit `0ede3b2`, `patches/vodka-v0.7.3-framewarp.patch`,
+//!   GPL-3.0-or-later) by tomk134 (`tomgks#1371` on Fluxer). VODKA keeps its
 //!   own analytic field, fence-leased margin and tag-failure policy, and
 //!   clears every predictor state on resets and missed presents.
 
@@ -1379,7 +1379,7 @@ fn to_f32_16(m: &[[f64; 4]; 4]) -> [f32; 16] {
 // 3. NVIDIA Reflex 2 (`nvngx_latewarp.dll`) Discovery & Direct NGX Backend
 // ============================================================================
 
-/// Searches standard POI and NVIDIA NGX folders for `nvngx_latewarp.dll`.
+/// Searches standard VODKA and NVIDIA NGX folders for `nvngx_latewarp.dll`.
 pub fn latewarp_dll_path() -> Option<PathBuf> {
     latewarp_dll().map(Path::to_path_buf)
 }

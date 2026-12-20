@@ -2862,7 +2862,7 @@ impl HostHeap {
         batch: Option<&mut RemakeBatch>, write_ready: Option<&WriteReady>,
     ) -> (Mirrored, Option<u32>, bool) {
         let for_draw = matches!(by, By::Draw | By::HeapPass);
-        // Original POI lock-free fast path for already-published draw slots:
+        // Original VODKA lock-free fast path for already-published draw slots:
         // avoids serializing all translator threads on `self.made` mutex when
         // the slot is unchanged (`for_draw && !again`).
         #[cfg(not(feature = "diagnostics"))]
