@@ -1,7 +1,7 @@
 import { parents } from './pages/settings/sections'
 import { requiredSetupFailure, syncRunnerControls } from './runner-settings'
 import { actionbar, requestPlayAfterFocus, updateActionbar, updateTopbarLiveChip } from './actionbar'
-import { applyExperimentalLevel, applyGraphicsPreset, resetExperimental, undoGraphicsPreset } from './graphics-presets'
+import { applyExperimentalLevel, applyGraphicsPreset, applyHardDiskPreset, resetExperimental, undoGraphicsPreset } from './graphics-presets'
 import { clearTrimUndo, handleFitAction } from './vram-fit'
 import { setPlayWhenDone } from './preparation'
 import { checkUpstream, checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, positionUpdateMenu, showPreviousVersions, showUpdate, updateLocksClose } from './updates'
@@ -827,6 +827,9 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     }
     case 'open-upstream':
       await invoke<void>('open_link', { name: 'upstream-releases' })
+      break
+    case 'experimental-hdd':
+      applyHardDiskPreset()
       break
     case 'experimental-level':
       applyExperimentalLevel(triggerBtn?.dataset.level ?? '')

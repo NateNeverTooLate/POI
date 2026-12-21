@@ -161,6 +161,15 @@ export function renderSection(section: Section, filtering: boolean): string {
           <div class="poi-ladder-steps">
             ${experimentalLevels.map(level => `<button type="button" class="btn" data-action="experimental-level" data-level="${level.id}" title="${tx(level.hint)}">${tx(level.label)}</button>`).join('')}
           </div>
+        </div>
+        <div class="poi-ladder poi-ladder-hdd" role="group" aria-label="${tx('Smooth driving (hard disk)')}">
+          <div class="poi-ladder-copy">
+            <strong>${tx('Smooth driving (hard disk)')}</strong>
+            <p>${tx('For games installed on a hard disk. Prepares every shader before play, turns on HDD boost and lowers texture detail, draw distance, crowds, traffic and ray-traced shadows so less new data has to load while you drive. Use Undo on the Graphics page to go back.')}</p>
+          </div>
+          <div class="poi-ladder-steps">
+            <button type="button" class="btn" data-action="experimental-hdd">${tx('Apply Smooth driving')}</button>
+          </div>
         </div>` + advancedGroups.map(label => {
           const keys = section.keys.filter(key => advancedGroup(state.definitions.get(key)!) === label)
           return keys.length ? group(label, fields(keys)) : ''

@@ -25,6 +25,7 @@ What POI changes compared with VODKA:
 | **Two update watchers** | POI checks *this* repository for new POI releases and prompts you. It also watches the upstream engine and tells you when a newer engine exists |
 | **Install all** | **System → Runtimes → Install all** downloads every runtime that is missing or damaged, not just the recommended ones |
 | **Quality levels** | **Settings → Experimental → Quality levels**: Ultra low, Low, Medium, High and Ultra high set every quality option to the same point of its range, with Undo |
+| **Smooth driving (hard disk)** | **Settings → Experimental → Apply Smooth driving** prepares every shader before play, turns on HDD boost and lowers the options that decide how much new data must load while you drive |
 | **HDD boost** | **Settings → Behavior → HDD boost (experimental)** reads the game's biggest data files once before launch so Windows keeps them in memory (read-only, uses spare RAM only) |
 | **One-click installer** | `POI-Setup.exe`, built automatically by GitHub Actions from this source |
 
@@ -64,7 +65,8 @@ The runtime has **hard requirements**. If your graphics card is missing one, the
    ```
    The result must match the line for `POI-Setup.exe` in `SHA256SUMS.txt`.
 4. Run `POI-Setup.exe`. Windows SmartScreen may warn that the publisher is unknown, because the installer is not code-signed. If the hash matched, choose **More info → Run anyway**.
-5. Pick an install folder (a dedicated folder is best) and finish the wizard.
+5. If POI is already installed, setup tells you which version it found and where, and asks before replacing it. Your settings, downloaded runtimes, mods and saves are kept. If POI or the game is running, setup asks you to close it first.
+6. For a new install, pick an install folder (a dedicated folder is best) and finish the wizard.
 
 **Prefer portable?** Download `poi-win64.zip`, extract it somewhere writable (not inside your game folder), and run the launcher. To keep settings next to the program, create an empty file named `poi-portable.txt` beside `poi-launcher.exe` before the first launch.
 

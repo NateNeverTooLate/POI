@@ -8,6 +8,8 @@ A step-by-step walkthrough for installing, setting up and fixing POI. If you onl
 
 **Portable zip:** extract `poi-win64.zip` to a writable folder. Keep `poi-launcher.exe` beside `poi.exe`. Add an empty `poi-portable.txt` next to the launcher before first launch to keep settings in that folder.
 
+**Updating over an existing install:** run the new `POI-Setup.exe`. It detects the POI you already have, shows its version and folder, and asks before replacing it. Settings, runtimes, mods and saves stay. Close POI and the game first, or setup will ask you to.
+
 **Uninstalling:** use *Apps → Installed apps* in Windows. Your game files and saves are not touched.
 
 ## 2. First launch
@@ -56,6 +58,8 @@ POI checks this repository's releases when it starts and shows an **Update** ban
 **Install all:** *System → Runtimes → Install all* downloads every runtime that is missing or damaged, including the optional ones. *Install recommended* stays available for just the files your GPU needs.
 
 **Quality levels:** *Settings → Experimental → Quality levels* offers Ultra low, Low, Medium, High and Ultra high. Each moves every quality option to the same point of its range. Ultra low also uses the lowest upscaler mode with frame generation off; Ultra high uses the Series X profile. Use **Undo** on the Graphics page to go back.
+
+**Smooth driving (hard disk):** *Settings → Experimental → Apply Smooth driving* is meant for games on a hard disk. It sets Shader preparation to Full and Lazy Pipeline Compilation off (no shaders compile while you drive), turns on HDD boost, and lowers texture detail, draw distance, crowds, traffic and ray-traced shadows so less new data has to load at speed. Undo on the Graphics page reverts it. It reduces hitching; it cannot make a hard disk behave like an SSD.
 
 **HDD boost:** *Settings → Behavior → HDD boost (experimental)* reads the game's largest data files once, in order, when you press Play, so Windows keeps them in its file cache. It only reads, uses at most 40% of the free RAM (never more than 8 GB, and nothing if under 4 GB is free) and may help loading from a hard disk. Moving the game and the shader cache to an SSD helps much more.
 

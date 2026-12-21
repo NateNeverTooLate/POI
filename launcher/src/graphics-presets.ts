@@ -314,6 +314,34 @@ export function applyExperimentalLevel(id: string): void {
   if (preset && level) applyWithUndo(preset, t(level.label))
 }
 
+// ---- Experimental: "Smooth driving (hard disk)" --------------------------------
+// Driving fast through the world makes the game stream a lot of new data. A hard disk
+// serves that slowly, which shows up as hitches. This preset (1) prepares every shader
+// before play so nothing compiles while driving, (2) turns on the HDD boost read-ahead
+// and (3) lowers the settings that decide how much new data must be loaded: texture
+// detail, draw distance, crowds, traffic and ray-traced shadows.
+export function hardDiskPreset(): GraphicsPreset {
+  const settings: Values = {}
+  const put = (key: string, value: string | undefined) => { if (value !== undefined) settings[key] = value }
+  const textures = sortedChoices('texture_detail', TEXTURE_ORDER)
+  put('texture_detail', textures.includes('1 level down') ? '1 level down' : atLevel('texture_detail', 0.5, TEXTURE_ORDER))
+  put('draw_scale', atLevel('draw_scale', 0.25))
+  put('crowd_density', atLevel('crowd_density', 0.25))
+  put('traffic_density', atLevel('traffic_density', 0.25))
+  settings.rt_dynamic_shadows = 'off'
+  settings.frame_generation = 'off'
+  for (const key of presetOverrides()) delete settings[key]
+  for (const key of Object.keys(settings)) {
+    const def = state.definitions.get(key)
+    if (!def || (def.choices.length && !def.choices.includes(settings[key]))) delete settings[key]
+  }
+  return { launch: { prepareMode: 'full', lazyPipelines: false, hddBoost: true }, settings }
+}
+
+export function applyHardDiskPreset(): void {
+  applyWithUndo(hardDiskPreset(), t('Smooth driving (hard disk)'))
+}
+
 export function experimentalOverrides(): string[] {
   // A Pro profile can have extra overrides. Keep its curated detail intact.
   const pro = activeConsoleProfile() === 'ps5-pro'

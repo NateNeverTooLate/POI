@@ -8,6 +8,7 @@
 Unicode True
 
 !include "MUI2.nsh"
+!include "LogicLib.nsh"
 
 !ifndef VERSION
   !error "VERSION must be defined (/DVERSION=x.y.z)"
@@ -73,6 +74,70 @@ ShowUnInstDetails show
 !insertmacro MUI_UNPAGE_FINISH
 
 !insertmacro MUI_LANGUAGE "English"
+
+; ---- Existing install detection -------------------------------------------------
+; When POI is already installed (found through its registry entries, or by its
+; program files in the default folder), tell the user, install over the same folder
+; and keep their settings, runtimes, mods and saves: setup only replaces program files.
+Var ExistingVersion
+Var ExistingDir
+
+Function .onInit
+  ReadRegStr $ExistingDir HKCU "${UNINSTALL_KEY}" "InstallLocation"
+  ${If} $ExistingDir == ""
+    ReadRegStr $ExistingDir HKCU "${APP_KEY}" "InstallDir"
+  ${EndIf}
+  ReadRegStr $ExistingVersion HKCU "${UNINSTALL_KEY}" "DisplayVersion"
+
+  ; Early preview installs may have no registry entries: look for the files.
+  ${If} $ExistingDir == ""
+    ${If} ${FileExists} "$LOCALAPPDATA\${APP_NAME}\poi-launcher.exe"
+    ${OrIf} ${FileExists} "$LOCALAPPDATA\${APP_NAME}\vodka-launcher.exe"
+      StrCpy $ExistingDir "$LOCALAPPDATA\${APP_NAME}"
+    ${EndIf}
+  ${EndIf}
+
+  ${If} $ExistingDir == ""
+    Return
+  ${EndIf}
+
+  ${If} $ExistingVersion == ""
+    StrCpy $ExistingVersion "an earlier version"
+  ${Else}
+    StrCpy $ExistingVersion "version $ExistingVersion"
+  ${EndIf}
+
+  MessageBox MB_OKCANCEL|MB_ICONINFORMATION \
+    "${APP_NAME} is already installed ($ExistingVersion) in:$\r$\n$ExistingDir$\r$\n$\r$\nSetup will replace it with ${APP_NAME} ${VERSION}. Your settings, downloaded runtimes, mods and saves are kept.$\r$\n$\r$\nContinue?" \
+    /SD IDOK IDOK replace_ok
+  Abort
+replace_ok:
+  StrCpy $INSTDIR $ExistingDir
+
+  ; A running copy locks its program files. Ask the user to close it, then retry.
+check_running:
+  ClearErrors
+  ${If} ${FileExists} "$INSTDIR\poi.exe"
+    FileOpen $0 "$INSTDIR\poi.exe" a
+    ${IfNot} ${Errors}
+      FileClose $0
+    ${EndIf}
+  ${EndIf}
+  ${IfNot} ${Errors}
+  ${AndIf} ${FileExists} "$INSTDIR\poi-launcher.exe"
+    ClearErrors
+    FileOpen $0 "$INSTDIR\poi-launcher.exe" a
+    ${IfNot} ${Errors}
+      FileClose $0
+    ${EndIf}
+  ${EndIf}
+  ${If} ${Errors}
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION \
+      "${APP_NAME} (or the game) is still running.$\r$\nClose it, then choose Retry to continue the update." \
+      /SD IDCANCEL IDRETRY check_running
+    Abort
+  ${EndIf}
+FunctionEnd
 
 Section "Install" SecInstall
   SetOutPath "$INSTDIR"

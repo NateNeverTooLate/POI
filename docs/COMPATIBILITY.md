@@ -44,6 +44,16 @@ add hardware features. Lowering settings does not bring back geometry that depen
   projects only enable their own, more careful version of this with 32 GB of RAM or more and an SSD; with 16 GB the
   gain is small. Moving the game and POI's cache to an SSD helps far more.
 
+## Stutter while driving
+
+Fast travel makes the game load a lot of new world data. Three things cause hitches, in this order:
+
+1. **Shaders compiled during play.** Fix: **Settings → Advanced → Shader preparation = Full** and **Lazy Pipeline Compilation off**, then run shader preparation once. The Smooth driving preset sets both.
+2. **Slow disk reads.** A hard disk answers many small reads slowly. Moving the game, and POI's cache folder, to an SSD is the only real cure. HDD boost and lower detail only soften it.
+3. **Running out of video or system memory.** 8 GB cards and 16 GB of RAM leave little room: close browsers and overlays, and keep ray-traced shadows and frame generation off.
+
+POI cannot change how the engine schedules its streaming; that needs engine changes tested on real hardware.
+
 ## Update says "Select the POI executable (poi.exe)"
 
 POI remembers which engine file to use. If that saved path still points at an old file name (for example
