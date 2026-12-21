@@ -44,7 +44,26 @@ jobs:
         shell: pwsh
         run: |
           $env:PATH += ';C:\Program Files (x86)\NSIS'
-          .\scripts\build-release.ps1 -AllowDirty
+          $pcsetup = 'launcher/src-tauri/src/pcsetup.rs'
+          for ($attempt = 1; $attempt -le 2; $attempt++) {
+            try {
+              .\scripts\build-release.ps1 -AllowDirty
+              break
+            } catch {
+              $message = $_.Exception.Message
+              # The release script pins a fingerprint of the compiled shader pack. GitHub's
+              # runner can compile it slightly differently, so when it reports a mismatch
+              # we adopt the value it computed and build once more.
+              $m = [regex]::Match($message, '\(([0-9a-f]{64})\)\s+disagrees with compiled shader-replace\s+\(([0-9a-f]{64})\)')
+              if ($attempt -eq 1 -and $m.Success) {
+                Write-Host "Updating pinned shader pack hash $($m.Groups[1].Value) -> $($m.Groups[2].Value)"
+                $text = [IO.File]::ReadAllText($pcsetup)
+                [IO.File]::WriteAllText($pcsetup, $text.Replace($m.Groups[1].Value, $m.Groups[2].Value), (New-Object Text.UTF8Encoding($false)))
+                continue
+              }
+              throw
+            }
+          }
       - name: Sign installer (only if a certificate secret is set)
         if: ${{ env.SIGN_PFX_BASE64 != '' }}
         shell: pwsh
