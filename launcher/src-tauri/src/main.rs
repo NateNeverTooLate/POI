@@ -691,6 +691,20 @@ async fn import_runtime(
     .map_err(|error| error.to_string())?
 }
 
+/// The `poi.exe` that sits next to this launcher, when it is a valid core. Used by
+/// the one-click fix for a saved core path that points at an old or missing file.
+#[tauri::command]
+fn core_beside_launcher() -> Reply<Option<String>> {
+    let exe = std::env::current_exe().map_err(|error| error.to_string())?;
+    let Some(dir) = exe.parent() else {
+        return Ok(None);
+    };
+    let core = dir.join("poi.exe");
+    Ok(config::validate_path("larpExe", &core)
+        .ok()
+        .map(|_| core.to_string_lossy().into_owned()))
+}
+
 #[tauri::command]
 async fn check_upstream() -> Reply<updater::UpstreamInfo> {
     async_runtime::spawn_blocking(|| reply(updater::check_upstream()))
@@ -1033,6 +1047,7 @@ fn main() {
             import_runtime,
             check_update,
             check_upstream,
+            core_beside_launcher,
             previous_releases,
             install_update,
             open_logs,

@@ -21,6 +21,7 @@ pub fn start_prewarm(game_dir: PathBuf) {
     let _ = thread::Builder::new()
         .name("poi-hdd-boost".into())
         .spawn(move || {
+            lower_priority();
             let budget = budget_bytes();
             if budget > 0 {
                 read_files(&game_dir, budget);
@@ -55,6 +56,19 @@ fn free_memory() -> Option<u64> {
     None
 }
 
+/// Run this thread at background priority so its disk reads yield to the game's own.
+#[cfg(windows)]
+fn lower_priority() {
+    use windows::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_MODE_BACKGROUND_BEGIN};
+    // SAFETY: the pseudo handle of the current thread is always valid.
+    unsafe {
+        let _ = SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN);
+    }
+}
+
+#[cfg(not(windows))]
+fn lower_priority() {}
+
 /// Large files under `dir`, sorted by path so reads follow the on-disk order
 /// the archive writer normally produces.
 fn collect(dir: &Path, depth: usize, out: &mut Vec<(PathBuf, u64)>) {
@@ -88,6 +102,10 @@ fn read_files(dir: &Path, mut budget: u64) {
                 break;
             }
             read += count as u64;
+            // Stop at once when memory gets tight, so the game never has to compete.
+            if matches!(free_memory(), Some(free) if free < MIN_FREE) {
+                return;
+            }
         }
         budget = budget.saturating_sub(read);
         if budget == 0 {

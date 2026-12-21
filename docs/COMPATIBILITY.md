@@ -1,0 +1,60 @@
+# POI compatibility notes
+
+What the engine needs, what happens on older cards, and how to read errors. This page
+collects the findings of the open-source projects POI builds on, and says plainly which
+parts have been tested and which have not. No game files are included with POI.
+
+## Hard requirements (the game will not start without them)
+
+| Requirement | What you see when it is missing |
+|---|---|
+| Windows 10 version 2004 (build 19041) or newer, 64-bit | Warnings from PC Setup |
+| CPU with AVX2 (and BMI1/2, FMA, F16C, LZCNT, MOVBE) | The program closes or reports a CPU error |
+| A real hardware GPU with Direct3D 12 feature level 12_0 | A generic "could not initialize Direct3D 12" error |
+| Shader Model 6.6 | The same generic error (the detail is only in the log) |
+| Direct3D 12 enhanced barriers | "POI requires Direct3D 12 enhanced barriers" |
+| Direct3D 12 Agility SDK files in a `D3D12` folder beside `poi.exe` | Error `0x887E0003` "SDK version configuration is invalid". Fix: **System → Runtimes → Install all** |
+
+## Optional features and what happens without them
+
+| Feature | Without it |
+|---|---|
+| Ray tracing 1.1 | Ray tracing is turned off |
+| Mesh shaders | Every pipeline that uses a mesh shader is rejected: **that geometry is not drawn**. There is no alternative path |
+| 32-wide waves | 64-wide programs are split in halves |
+| 8.5 GiB of video memory or less | The engine switches to a small-card memory layout and trims textures; POI's quality levels keep ray-traced shadows and frame generation off |
+
+## Older and lower-end cards
+
+A code audit published by the VIctory Bogdy project (December 2026) rates **RX 400/500 (Polaris)**,
+Vega, Radeon VII and **RX 5000 (RDNA 1)** as having no ray tracing and no mesh shaders, with enhanced
+barriers and Shader Model 6.6 depending on the newest driver. Their result: the game either does not start,
+or starts with ray tracing off and mesh-shader geometry missing. They note this is a code audit and general
+hardware knowledge, **not measured on those cards**, and the same applies to POI.
+
+In short: an RX 580 is below what the engine asks for. POI installs the runtimes and will try, but it cannot
+add hardware features. Lowering settings does not bring back geometry that depends on mesh shaders.
+
+## Memory and loading speed
+
+- 8 GB cards: the engine trims textures under memory pressure (up to two levels) and uses smaller memory heaps.
+  Close browsers and chat programs that use hardware acceleration: they hold video memory the game then lacks.
+- **Loading from a hard disk:** the game's streaming is much slower from a hard disk than from an SSD. POI's
+  **HDD boost** reads the biggest data files once, at low priority, so Windows keeps them in memory. Upstream
+  projects only enable their own, more careful version of this with 32 GB of RAM or more and an SSD; with 16 GB the
+  gain is small. Moving the game and POI's cache to an SSD helps far more.
+
+## Update says "Select the POI executable (poi.exe)"
+
+POI remembers which engine file to use. If that saved path still points at an old file name (for example
+`vodka.exe` from an early preview install), updates and some settings saves fail. Fix: press **Use poi.exe from
+this install** in the notice, or open **Settings → Launcher → Folders**, set **POI core** to the `poi.exe` in your
+install folder (usually `C:\Users\<you>\AppData\Local\POI\poi.exe`), then try again.
+
+## Sources
+
+- VIctory Bogdy engine V2.7.0 research notes (GPL-3.0).
+- PengVIn (Linux, RDNA 2-4) project notes (GPL-3.0).
+- The upstream engine's own documentation.
+
+POI is free software under the GPL-3.0. Copyright and licence notices of the projects it is built on are kept.

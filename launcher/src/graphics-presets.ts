@@ -293,8 +293,13 @@ export function experimentalLevelPreset(id: string): GraphicsPreset | undefined 
   put('texture_detail', atLevel('texture_detail', level.at, TEXTURE_ORDER))
   put('upscaler_mode', atLevel('upscaler_mode', level.at, UPSCALER_ORDER))
   put('upscaler', isNvidiaGpu() ? 'dlss' : 'fsr')
-  if (level.at === 0) settings.frame_generation = 'off'
+  // Cards with 8.5 GiB of video memory or less (RX 580 8 GB, RX 6600, ...) run out of room
+  // first: ray-traced shadows and frame generation stay off at every level.
+  const vram = state.hardware?.vramBytes ?? null
+  const smallCard = vram !== null && vram > 0 && vram <= 8.5 * 1024 ** 3
+  if (level.at === 0 || smallCard) settings.frame_generation = 'off'
   else Object.assign(settings, smartFrameGeneration().settings)
+  if (smallCard) settings.rt_dynamic_shadows = 'off'
   for (const key of presetOverrides()) delete settings[key]
   for (const key of Object.keys(settings)) {
     const def = state.definitions.get(key)

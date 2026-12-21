@@ -635,7 +635,7 @@ async function detectHardware(): Promise<void> {
     state.hardware = await invoke<Hardware>('hardware_info')
     if (state.hardware.arch === 'polaris' && !localStorage.getItem('poi-legacy-gpu-ack')) {
       localStorage.setItem('poi-legacy-gpu-ack', '1')
-      setNotice(t('Older GPU detected: RX 400/500 (Polaris) cards lack Direct3D 12 features the runtime requires, so the game may refuse to start. POI will still install runtimes and try.'), true)
+      setNotice(t('Older GPU detected: RX 400/500 (Polaris) cards usually lack Direct3D 12 enhanced barriers, Shader Model 6.6 and mesh shaders. The game may refuse to start, and if it does start, geometry that needs mesh shaders is not drawn. See docs/COMPATIBILITY.md for the full requirements.'), true)
     }
     if (state.boot.firstRun) {
       const vendorPreset = presetForVendor(state.hardware.vendorId)

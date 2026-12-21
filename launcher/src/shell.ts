@@ -816,6 +816,15 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     case 'undo-fit':
       handleFitAction(name)
       break
+    case 'fix-core-path': {
+      const core = await invoke<string | null>('core_beside_launcher')
+      if (!core) {
+        setNotice(t('poi.exe was not found next to the launcher. Reinstall POI with the newest POI-Setup.exe, then try again.'), true)
+      } else if (await changePath('larpExe', core)) {
+        setNotice(t('POI core fixed. Press Update again.'), false)
+      }
+      break
+    }
     case 'open-upstream':
       await invoke<void>('open_link', { name: 'upstream-releases' })
       break

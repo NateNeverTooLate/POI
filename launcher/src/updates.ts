@@ -346,7 +346,15 @@ async function installUpdate(version?: string): Promise<void> {
   } catch (error) {
     setUpdateEditingLocked(false)
     state.updateProgress = undefined
-    setNotice(error, true)
+    if (String(error).includes('Select the POI executable')) {
+      setNotice(
+        t('POI is set to use a program file that is not poi.exe (probably left over from an earlier install), so it cannot update. Press the button to use the poi.exe in this install, or choose it yourself under Settings → Launcher → Folders → POI core.'),
+        true,
+        [{ label: t('Use poi.exe from this install'), action: 'fix-core-path', primary: true }],
+      )
+    } else {
+      setNotice(error, true)
+    }
     views.updateChrome()
     state.runtimeAuto?.settled()
   }

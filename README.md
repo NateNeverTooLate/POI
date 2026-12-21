@@ -109,6 +109,7 @@ Windows only shows a publisher name for programs that are **code-signed** with a
 
 | Problem | What to try |
 |---|---|
+| "Select the POI executable (poi.exe)" when updating | POI is still using an old saved engine path. Press **Use poi.exe from this install** in the notice, or set **Settings → Launcher → Folders → POI core** to the `poi.exe` in your install folder |
 | Launcher says WebView2 is missing | Install or repair the Evergreen **WebView2 Runtime**, then reopen POI |
 | Game will not start on an older GPU | Your GPU probably lacks the required Direct3D 12 features (see above). Update the driver first |
 | A runtime shows as failed | **Runtimes → Repair** |
@@ -118,10 +119,16 @@ Windows only shows a publisher name for programs that are **code-signed** with a
 
 ---
 
+## More documentation
+
+- [`docs/GUIDE.md`](docs/GUIDE.md): step-by-step setup guide.
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md): hardware requirements, older cards, loading speed and error meanings.
+
 ## Credits and licence
 
 - **POI** by **Nate** ([@NateNeverTooLate](https://github.com/NateNeverTooLate)).
 - Based on **[VODKA](https://github.com/skuza-oss/vodka)** by **skuza-oss** and its contributors, and on the **larp** compatibility layer. Their original README is kept in [`docs/UPSTREAM-README.md`](docs/UPSTREAM-README.md) for the full feature reference.
+- Research on hardware requirements and older cards draws on the notes of **VIctory Bogdy** and **PengVIn**, both GPL-3.0 projects in the same family.
 - Ultrawide support is **VI-Ultrawide** by outcome; DLSS frame generation uses **MFG-Unlocker**; see the upstream README for other credits.
 
 POI is free software under the **GNU General Public License v3.0 or later**, the same licence as the code it is based on. See [`LICENSE`](LICENSE). You may use, study and modify it, and if you distribute it you must also share the source under the same licence and keep the original copyright and attribution notices.
