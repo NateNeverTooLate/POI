@@ -76,6 +76,9 @@ ShowUnInstDetails show
 
 Section "Install" SecInstall
   SetOutPath "$INSTDIR"
+  ; Remove program files from earlier preview installs that used the old names.
+  Delete "$INSTDIR\vodka.exe"
+  Delete "$INSTDIR\vodka-launcher.exe"
 
   ; Copy only the release payload; never delete user-downloaded runtimes
   ; (dlss, fsr, streamline, D3D12, xess, mfg, mods, bindings.ini) on upgrade.
