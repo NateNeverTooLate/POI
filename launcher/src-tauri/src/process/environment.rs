@@ -97,6 +97,10 @@ pub(super) const MANAGED_LARP_ENV_KEYS: &[&str] = &[
     "LARP_VSYNC",
     "LARP_ASYNC_COMPUTE",
     "LARP_WEATHER_FIX",
+    "LARP_CUT_PSO_PRELOAD",
+    "LARP_WARM_SIBLINGS",
+    "LARP_ADAPTIVE_MIP_LIMITS",
+    "LARP_DSTORAGE_PRIORITY",
     "LARP_RAIN_FIX",
     "LARP_DS_TRIGGERS",
     "LARP_DS_HAPTICS",
@@ -480,6 +484,11 @@ fn build_for_adapter(
     } else {
         child.env("LARP_SUBRENDER_WORKERS", launch.subrender_workers.to_string());
     }
+    // HDD boost also limits the DirectStorage readers to two. Fewer concurrent reads
+    // mean fewer head seeks on a hard disk. A value set by the user always wins.
+    if launch.hdd_boost && std::env::var_os("LARP_DSTORAGE_WORKERS").is_none() {
+        child.env("LARP_DSTORAGE_WORKERS", "2");
+    }
     child
         .env(
             "LARP_LAZY_PIPELINES",
@@ -506,6 +515,15 @@ fn build_for_adapter(
     }
     if launch.weather_fix {
         child.env("LARP_WEATHER_FIX", "1");
+    }
+    // Opt-in streaming switches from the engine. Off unless the user turns them on.
+    if kind == Kind::Play && launch.cutscene_preload {
+        child.env("LARP_CUT_PSO_PRELOAD", "1");
+        child.env("LARP_WARM_SIBLINGS", "1");
+    }
+    if kind == Kind::Play && launch.smooth_streaming {
+        child.env("LARP_ADAPTIVE_MIP_LIMITS", "1");
+        child.env("LARP_DSTORAGE_PRIORITY", "match");
     }
     if kind == Kind::Play && launch.rain_fix {
         child.env("LARP_RAIN_FIX", "1");

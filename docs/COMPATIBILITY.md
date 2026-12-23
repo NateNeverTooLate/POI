@@ -52,7 +52,7 @@ Fast travel makes the game load a lot of new world data. Three things cause hitc
 2. **Slow disk reads.** A hard disk answers many small reads slowly. Moving the game, and POI's cache folder, to an SSD is the only real cure. HDD boost and lower detail only soften it.
 3. **Running out of video or system memory.** 8 GB cards and 16 GB of RAM leave little room: close browsers and overlays, and keep ray-traced shadows and frame generation off.
 
-POI cannot change how the engine schedules its streaming; that needs engine changes tested on real hardware.
+**What "console-style" loading means here.** An Xbox streams from a fast SSD with dedicated hardware that decompresses data, loads only the texture detail actually needed, and ships shaders already compiled. The engine already emulates the decompression and has an adaptive texture-streaming limit. POI's **Smooth driving (hard disk)** preset turns on the PC equivalents together: shaders prepared before play, cutscene shaders preloaded, adaptive streaming, a read-ahead and two disk reader threads. Writing a true deferred-loading system (loading world data in the background in priority order) is engine work that needs a Windows build and real testing; POI does not do that yet and cannot be tested from here.
 
 ## Update says "Select the POI executable (poi.exe)"
 

@@ -209,7 +209,7 @@ export const launchFields: LaunchFieldMeta[] = [
   {
     key: 'hddBoost',
     label: 'HDD boost (experimental)',
-    description: 'Before the game starts, reads its largest data files once so Windows keeps them in memory. Helps loading from a hard disk when you have spare RAM. Reads only and changes nothing.',
+    description: 'For games on a hard disk. Before the game starts, reads its largest data files once so Windows keeps them in memory, and limits the game to two disk reader threads so the disk head seeks less. Uses spare RAM only. Experimental and not yet measured on every PC.',
     control: 'toggle',
   },
   {
@@ -228,6 +228,18 @@ export const launchFields: LaunchFieldMeta[] = [
     key: 'weatherFix',
     label: 'Dynamic Weather Fix (Experimental)',
     description: 'Try this if the weather stops changing.',
+    control: 'toggle',
+  },
+  {
+    key: 'cutscenePreload',
+    label: 'Preload cutscene shaders (Experimental)',
+    description: 'Prepares cutscene and nearby shaders ahead of time. Try this if cutscenes fail or stall after a mission loads in sections. Uses more memory and can lengthen loading.',
+    control: 'toggle',
+  },
+  {
+    key: 'smoothStreaming',
+    label: 'Smoother streaming (Experimental)',
+    description: 'Lets storage workers match the translator priority and lowers texture streaming limits when frames fall behind. Helps hitching on slow disks.',
     control: 'toggle',
   },
   {
@@ -542,7 +554,7 @@ export const upscalingTabFields: string[] = [
 ]
 
 /** Game & everyday paths tab (launch preference + core user directories). */
-export const gameTabLaunchFields: string[] = ['gameLanguage', 'autoMinimize', 'skipIntro', 'weatherFix', 'rainFix']
+export const gameTabLaunchFields: string[] = ['gameLanguage', 'autoMinimize', 'skipIntro', 'weatherFix', 'rainFix', 'cutscenePreload', 'smoothStreaming']
 export const gameTabPathKeys: (keyof Paths)[] = ['gameDir', 'larpExe', 'dataDir', 'cacheDir', 'bindings']
 
 /** Advanced tuning fields moved cleanly out of everyday tabs. */

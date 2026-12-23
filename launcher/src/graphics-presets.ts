@@ -335,7 +335,7 @@ export function hardDiskPreset(): GraphicsPreset {
     const def = state.definitions.get(key)
     if (!def || (def.choices.length && !def.choices.includes(settings[key]))) delete settings[key]
   }
-  return { launch: { prepareMode: 'full', lazyPipelines: false, hddBoost: true }, settings }
+  return { launch: { prepareMode: 'full', lazyPipelines: false, hddBoost: true, smoothStreaming: true, cutscenePreload: true }, settings }
 }
 
 export function applyHardDiskPreset(): void {
