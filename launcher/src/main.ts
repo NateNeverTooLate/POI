@@ -66,7 +66,6 @@ import {
   applyTokenColorChange,
   changeLanguage,
   checkForUpdates,
-  checkUpstream,
   drawPaletteDrawer,
   drawUpdateUi,
   getTopbarSubtitle,
@@ -617,9 +616,6 @@ async function main(): Promise<void> {
   if (state.boot.platform?.updateMode !== 'manual') window.setTimeout(() => {
     void checkForUpdates(false)
   }, 1200)
-  // Watch the upstream engine too: once shortly after start, then every six hours.
-  window.setTimeout(() => { void checkUpstream() }, 4000)
-  window.setInterval(() => { void checkUpstream() }, 6 * 60 * 60 * 1000)
 
   // Keep the Play checklist visible while recommendations load in the background.
   void refreshSetup()

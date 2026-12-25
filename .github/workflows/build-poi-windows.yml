@@ -90,6 +90,10 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          # Source stays private; only the finished downloads go to this public repository.
+          # Needs the repository secret RELEASES_TOKEN (see docs/RELEASES.md).
+          repository: NateNeverTooLate/POI-releases
+          token: ${{ secrets.RELEASES_TOKEN }}
           tag_name: ${{ inputs.tag }}
           name: POI ${{ inputs.tag }}
           generate_release_notes: true

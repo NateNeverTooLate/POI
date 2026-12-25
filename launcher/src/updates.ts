@@ -42,7 +42,6 @@ function updateMenu(): string {
       <button type="button" data-action="review-update" id="menu-update" hidden></button>
       <button type="button" data-action="check-update" id="menu-check">${icons.refresh}${tx('Check for updates')}</button>
       <button type="button" data-action="previous-versions" id="menu-versions">${icons.revert}${tx('Other versions')}</button>
-      <button type="button" data-action="open-upstream" id="menu-upstream" hidden></button>
       <p role="status" id="update-result" hidden></p>`}
     </div>`
 }
@@ -63,34 +62,7 @@ export function positionUpdateMenu(): void {
   menu.style.top = Math.max(margin, Math.min(top, window.innerHeight - height - margin)) + 'px'
 }
 
-type UpstreamInfo = { newer: boolean; latestVersion: string; baseVersion: string }
-let upstream: UpstreamInfo | undefined
-
-function drawUpstreamMenu(): void {
-  const item = el<HTMLButtonElement>('menu-upstream')
-  if (!item) return
-  item.hidden = !upstream?.newer
-  if (upstream?.newer) item.innerHTML = icons.download + tx('Engine v{0} released upstream', upstream.latestVersion)
-}
-
-/** Read-only: tells the user when the upstream engine POI is built on has a newer release. */
-async function checkUpstream(): Promise<void> {
-  try {
-    upstream = await invoke<UpstreamInfo>('check_upstream')
-    drawUpstreamMenu()
-    if (!upstream.newer) return
-    setNotice(
-      t('A newer engine release (v{0}) is available upstream. POI is built on v{1}. Open the release notes to see what changed; POI will pick it up in a future update.', upstream.latestVersion, upstream.baseVersion),
-      false,
-      [{ label: t('Open upstream release notes'), action: 'open-upstream' }],
-    )
-  } catch {
-    // Offline or rate limited: stay silent, this check is optional.
-  }
-}
-
 function drawUpdateUi(): void {
-  drawUpstreamMenu()
   const close = document.querySelector<HTMLButtonElement>('[data-action="win-close"]')
   if (close) close.disabled = updateLocksClose()
   const info = state.updateInfo
@@ -360,4 +332,4 @@ async function installUpdate(version?: string): Promise<void> {
   }
 }
 
-export { checkUpstream, checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, showPreviousVersions, showUpdate, updateLocksClose, updateMenu }
+export { checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, showPreviousVersions, showUpdate, updateLocksClose, updateMenu }

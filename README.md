@@ -22,7 +22,7 @@ What POI changes compared with VODKA:
 | **Own look** | New POI logo, a floating glass header with a glowing capsule navigation, and smooth animations (switched off automatically if Windows is set to reduce motion) |
 | **GPU-aware colours** | Detects your graphics card on first run: NVIDIA = black + green, AMD = black + red, Intel = black + blue |
 | **Older-GPU notice** | Recognises RX 400/500 (Polaris) cards such as the RX 580 and tells you honestly what to expect |
-| **Two update watchers** | POI checks *this* repository for new POI releases and prompts you. It also watches the upstream engine and tells you when a newer engine exists |
+| **Own updates** | POI checks the public POI-releases repository for new POI releases and prompts you |
 | **Install all** | **System → Runtimes → Install all** downloads every runtime that is missing or damaged, not just the recommended ones |
 | **Quality levels** | **Settings → Experimental → Quality levels**: Ultra low, Low, Medium, High and Ultra high set every quality option to the same point of its range, with Undo |
 | **Smooth driving (hard disk)** | **Settings → Experimental → Apply Smooth driving** prepares every shader before play, turns on HDD boost and lowers the options that decide how much new data must load while you drive |
@@ -57,7 +57,7 @@ The runtime has **hard requirements**. If your graphics card is missing one, the
 
 ## Install POI (the easy way)
 
-1. Open the **[Releases](https://github.com/NateNeverTooLate/POI/releases)** page.
+1. Open the **[Releases](https://github.com/NateNeverTooLate/POI-releases/releases)** page.
 2. Download **`POI-Setup.exe`** and **`SHA256SUMS.txt`** from the same release.
 3. *(Recommended)* Check the download. In PowerShell:
    ```powershell
@@ -100,7 +100,6 @@ To build locally on Windows you need Rust (see `rust-toolchain.toml`), pnpm 11, 
 ## Updates
 
 - **POI updates** come from this repository's Releases. On start, POI compares its version with the newest release here and shows an **Update** banner when yours is newer.
-- **Engine updates** are watched upstream. When the engine POI is built on gets a newer release, a notice and a menu entry (click the version button, bottom left) open its release notes. POI never installs upstream builds by itself, because that would replace POI; new engine versions arrive in a new POI release.
 - **Publishing a release (for the maintainer):** run `scripts\bump-version.ps1 -Version 0.8.2`, commit, then run **Actions → Build POI (Windows installer)** with tag `v0.8.2`. Each release needs a higher version than the last, or installed copies will not see it as an update.
 
 ## Windows "Unknown publisher" prompts

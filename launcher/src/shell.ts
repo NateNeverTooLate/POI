@@ -4,7 +4,7 @@ import { actionbar, requestPlayAfterFocus, updateActionbar, updateTopbarLiveChip
 import { applyExperimentalLevel, applyGraphicsPreset, applyHardDiskPreset, resetExperimental, undoGraphicsPreset } from './graphics-presets'
 import { clearTrimUndo, handleFitAction } from './vram-fit'
 import { setPlayWhenDone } from './preparation'
-import { checkUpstream, checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, positionUpdateMenu, showPreviousVersions, showUpdate, updateLocksClose } from './updates'
+import { checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, positionUpdateMenu, showPreviousVersions, showUpdate, updateLocksClose } from './updates'
 import { icons, pathsReady } from './controls'
 import { flashCopied, renderNotice, setNotice, updateSyncPill } from './feedback'
 import { setLanguage, t } from './i18n'
@@ -825,9 +825,6 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
       }
       break
     }
-    case 'open-upstream':
-      await invoke<void>('open_link', { name: 'upstream-releases' })
-      break
     case 'experimental-hdd':
       applyHardDiskPreset()
       break
@@ -1124,7 +1121,6 @@ export {
   applyTokenColorChange,
   changeLanguage,
   checkForUpdates,
-  checkUpstream,
   drawPaletteDrawer,
   drawUpdateUi,
   getTopbarSubtitle,

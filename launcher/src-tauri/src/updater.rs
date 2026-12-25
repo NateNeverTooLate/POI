@@ -21,7 +21,7 @@ mod history;
 mod install;
 pub use history::previous_releases;
 
-pub const REPO: &str = "NateNeverTooLate/POI";
+pub const REPO: &str = "NateNeverTooLate/POI-releases";
 
 /// Read the release stamp without executing the configured runtime.
 pub(crate) fn installed_build_id(path: &Path) -> Option<String> {
@@ -58,15 +58,15 @@ impl Source {
 
     fn api(self) -> &'static str {
         match self {
-            Source::GitHub => "https://api.github.com/repos/NateNeverTooLate/POI/releases",
-            Source::Mirror => "https://api.github.com/repos/NateNeverTooLate/POI/releases",
+            Source::GitHub => "https://api.github.com/repos/NateNeverTooLate/POI-releases/releases",
+            Source::Mirror => "https://api.github.com/repos/NateNeverTooLate/POI-releases/releases",
         }
     }
 
     fn page(self) -> String {
         match self {
             Source::GitHub => format!("https://github.com/{REPO}/releases"),
-            Source::Mirror => "https://github.com/NateNeverTooLate/POI/releases".to_owned(),
+            Source::Mirror => "https://github.com/NateNeverTooLate/POI-releases/releases".to_owned(),
         }
     }
 }
@@ -370,53 +370,6 @@ pub fn check() -> Result<UpdateInfo> {
             anyhow!("Could not check for updates. GitHub: {github:#}. git.gtahub.st: {mirror:#}")
         }),
     }
-}
-
-/// The engine version POI is currently based on. When the upstream project
-/// publishes something newer, the launcher tells the user so POI can be rebased.
-pub const UPSTREAM_BASE_VERSION: &str = "0.8.1";
-const UPSTREAM_LATEST_API: &str = "https://api.github.com/repos/skuza-oss/vodka/releases/latest";
-
-#[derive(Clone, Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct UpstreamInfo {
-    pub newer: bool,
-    pub latest_version: String,
-    pub base_version: String,
-    pub url: String,
-}
-
-/// Read-only check of the upstream engine's newest release. It never downloads
-/// or installs anything: it only reports whether a newer engine exists.
-pub fn check_upstream() -> Result<UpstreamInfo> {
-    let client = http_client(Duration::from_secs(20))?;
-    let value: serde_json::Value = client
-        .get(UPSTREAM_LATEST_API)
-        .header("Accept", "application/vnd.github+json")
-        .send()
-        .context("Contacting the upstream release list")?
-        .error_for_status()
-        .context("Upstream release list returned an error")?
-        .text()
-        .context("Reading the upstream release list")
-        .and_then(|body| serde_json::from_str(&body).context("Parsing the upstream release list"))?;
-    let tag = value
-        .get("tag_name")
-        .and_then(|v| v.as_str())
-        .context("Upstream release has no version")?
-        .to_owned();
-    let url = value
-        .get("html_url")
-        .and_then(|v| v.as_str())
-        .filter(|u| u.starts_with("https://github.com/"))
-        .unwrap_or("https://github.com/skuza-oss/vodka/releases")
-        .to_owned();
-    Ok(UpstreamInfo {
-        newer: is_newer(UPSTREAM_BASE_VERSION, &tag),
-        latest_version: tag.trim_start_matches('v').to_owned(),
-        base_version: UPSTREAM_BASE_VERSION.to_owned(),
-        url,
-    })
 }
 
 fn check_source(source: Source) -> Result<UpdateInfo> {

@@ -706,13 +706,6 @@ fn core_beside_launcher() -> Reply<Option<String>> {
 }
 
 #[tauri::command]
-async fn check_upstream() -> Reply<updater::UpstreamInfo> {
-    async_runtime::spawn_blocking(|| reply(updater::check_upstream()))
-        .await
-        .map_err(|error| error.to_string())?
-}
-
-#[tauri::command]
 async fn check_update() -> Reply<updater::UpdateInfo> {
     platform::authorize_update()?;
     async_runtime::spawn_blocking(|| reply(updater::check()))
@@ -749,8 +742,7 @@ async fn install_update(
 /// Community links the launcher may open. Only these fixed URLs are accepted.
 const COMMUNITY_LINKS: &[(&str, &str)] = &[
     ("sdk-license", "https://learn.microsoft.com/legal/windows-sdk/license"),
-    ("releases", "https://github.com/NateNeverTooLate/POI/releases"),
-    ("upstream-releases", "https://github.com/skuza-oss/vodka/releases"),
+    ("releases", "https://github.com/NateNeverTooLate/POI-releases/releases"),
     ("report-issue", diagnostics::ISSUE_URL),
     ("larpcity-releases", "https://github.com/larpcity/larp/releases"),
     ("nvidia-driver", "https://www.nvidia.com/en-us/geforce/drivers/"),
@@ -1046,7 +1038,6 @@ fn main() {
             install_runtimes,
             import_runtime,
             check_update,
-            check_upstream,
             core_beside_launcher,
             previous_releases,
             install_update,
