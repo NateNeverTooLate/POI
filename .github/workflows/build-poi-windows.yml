@@ -14,12 +14,19 @@ env:
   #   SIGN_PFX_PASSWORD password of that certificate
   SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
   SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
+  RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
+      - name: Check the release token (fail early, before the long build)
+        shell: pwsh
+        run: |
+          if (-not $env:RELEASES_TOKEN) {
+            throw 'The repository secret RELEASES_TOKEN is missing or empty. Add it under Settings > Secrets and variables > Actions > Repository secrets in THIS repository (see docs/RELEASES.md).'
+          }
       - uses: dtolnay/rust-toolchain@stable
       - name: Install pinned toolchain
         run: rustup show
@@ -87,11 +94,19 @@ jobs:
             dist/*.exe
             dist/*.zip
             dist/SHA256SUMS*.txt
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the build
+        uses: actions/download-artifact@v4
+        with:
+          name: poi-windows
+          path: dist
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           # Source stays private; only the finished downloads go to this public repository.
-          # Needs the repository secret RELEASES_TOKEN (see docs/RELEASES.md).
           repository: NateNeverTooLate/POI-releases
           token: ${{ secrets.RELEASES_TOKEN }}
           tag_name: ${{ inputs.tag }}
