@@ -138,6 +138,13 @@ impl Runner {
         let launcher = crate::shortcut::launcher_path(&app)?;
         let installation = crate::instance::lock_runner(&app, &root, &launcher)?;
         let hardware = crate::hardware::detect();
+        if kind != Kind::Profile {
+            if let Some(reason) = crate::hardware::gpu_unsupported_reason(&hardware)
+                .or_else(crate::hardware::pc_unsupported_reason)
+            {
+                anyhow::bail!("{reason}");
+            }
+        }
         let vendor = hardware.vendor_id;
         let nvidia = configure_for_vendor(&mut config, kind, vendor)?;
         self.check_cancelled()?;

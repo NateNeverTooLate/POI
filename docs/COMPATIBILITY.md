@@ -6,6 +6,8 @@ parts have been tested and which have not. No game files are included with POI.
 
 ## Hard requirements (the game will not start without them)
 
+POI checks the graphics card, processor and memory before every launch and blocks it, with the reason, when one of these is clearly missing. The README lists which card families pass.
+
 | Requirement | What you see when it is missing |
 |---|---|
 | Windows 10 version 2004 (build 19041) or newer, 64-bit | Warnings from PC Setup |
@@ -24,9 +26,15 @@ parts have been tested and which have not. No game files are included with POI.
 | 32-wide waves | 64-wide programs are split in halves |
 | 8.5 GiB of video memory or less | The engine switches to a small-card memory layout and trims textures; POI's quality levels keep ray-traced shadows and frame generation off |
 
+## "Invisible world": only hair and smoke are drawn
+
+The engine draws almost all geometry through **mesh shaders**. When the graphics card has none (NVIDIA **GTX 10-series and older**, AMD RX 5000 and older), the engine refuses every pipeline that needs one (the log says "the host GPU has no mesh shaders"). Pipelines that use ordinary vertex shaders still work, which is why a GTX 1080 Ti can show good frame rates, a floating hair strand and a smoke trail, and nothing else. Quality settings cannot change this.
+
+Cards that do have mesh shaders: NVIDIA **RTX 20-series and GTX 16-series (Turing) or newer**, AMD **RX 6000 (RDNA 2) or newer**, Intel Arc. The real fix would be a compatibility path that runs mesh shaders as compute shaders on older cards. That is a large engine project; POI does not have it, and I cannot test one from here.
+
 ## Older and lower-end cards
 
-A code audit published by the VIctory Bogdy project (December 2026) rates **RX 400/500 (Polaris)**,
+A December 2026 code audit by related open-source projects rates **RX 400/500 (Polaris)**,
 Vega, Radeon VII and **RX 5000 (RDNA 1)** as having no ray tracing and no mesh shaders, with enhanced
 barriers and Shader Model 6.6 depending on the newest driver. Their result: the game either does not start,
 or starts with ray tracing off and mesh-shader geometry missing. They note this is a code audit and general
@@ -57,14 +65,13 @@ Fast travel makes the game load a lot of new world data. Three things cause hitc
 ## Update says "Select the POI executable (poi.exe)"
 
 POI remembers which engine file to use. If that saved path still points at an old file name (for example
-`vodka.exe` from an early preview install), updates and some settings saves fail. Fix: press **Use poi.exe from
+an older file name from an early preview install), updates and some settings saves fail. Fix: press **Use poi.exe from
 this install** in the notice, or open **Settings → Launcher → Folders**, set **POI core** to the `poi.exe` in your
 install folder (usually `C:\Users\<you>\AppData\Local\POI\poi.exe`), then try again.
 
 ## Sources
 
-- VIctory Bogdy engine V2.7.0 research notes (GPL-3.0).
-- PengVIn (Linux, RDNA 2-4) project notes (GPL-3.0).
-- The upstream engine's own documentation.
+- Code audits and research notes of related open-source engines (see `NOTICE.md`).
+- The engine's own documentation (`docs/REFERENCE.md`).
 
 POI is free software under the GPL-3.0. Copyright and licence notices of the projects it is built on are kept.

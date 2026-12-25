@@ -71,11 +71,11 @@ POI checks the POI releases page for newer versions. **Settings → Game & Paths
 
 ## 8. Mods, controllers and extras
 
-These come from the upstream engine and work the same way. The upstream documentation is kept in [UPSTREAM-README.md](UPSTREAM-README.md): HDR, ultrawide, keyboard and mouse controls, DLSS frame generation, mods and the command line.
+These come from the upstream engine and work the same way. The upstream documentation is kept in [REFERENCE.md](REFERENCE.md): HDR, ultrawide, keyboard and mouse controls, DLSS frame generation, mods and the command line.
 
 ## 9. Common problems
 
-**"Select the POI executable (poi.exe)" when you press Update:** POI is using an old saved engine path (often `vodka.exe` from an early install). Press **Use poi.exe from this install** in the red notice. If you prefer to do it by hand, go to **Settings → Launcher → Folders**, set **POI core** to the `poi.exe` inside your install folder (normally `C:\Users\<you>\AppData\Local\POI`), and try again. More on older cards and requirements is in [COMPATIBILITY.md](COMPATIBILITY.md).
+**"Select the POI executable (poi.exe)" when you press Update:** POI is using an old saved engine path (often an older file name from an early install). Press **Use poi.exe from this install** in the red notice. If you prefer to do it by hand, go to **Settings → Launcher → Folders**, set **POI core** to the `poi.exe` inside your install folder (normally `C:\Users\<you>\AppData\Local\POI`), and try again. More on older cards and requirements is in [COMPATIBILITY.md](COMPATIBILITY.md).
 
 | Symptom | Fix |
 |---|---|

@@ -129,6 +129,16 @@ fn adapter_family(adapter: &str) -> &'static str {
             }
         }
     }
+    // Radeon VII, RX Vega and the older GCN cards (R5/R7/R9/HD) have no mesh shaders.
+    if lower.contains("vega")
+        || lower.contains("radeon vii")
+        || lower.contains("radeon r5")
+        || lower.contains("radeon r7")
+        || lower.contains("radeon r9")
+        || lower.contains("radeon hd")
+    {
+        return "gcn";
+    }
     if let Some((_, suffix)) = lower.split_once("rx") {
         let model = suffix.trim_start().as_bytes();
         // RX 400/500 (Polaris, e.g. RX 580): three digits, 4xx or 5xx.
@@ -139,6 +149,7 @@ fn adapter_family(adapter: &str) -> &'static str {
         }
         if model.iter().take_while(|b| b.is_ascii_digit()).count() == 4 {
             return match model[0] {
+                b'5' => "rdna1",
                 b'6' => "rdna2",
                 b'7' => "rdna3",
                 b'9' => "rdna4",
@@ -153,6 +164,32 @@ fn adapter_family(adapter: &str) -> &'static str {
         ("rtx2050", "ampere"),
         ("rtx20", "turing"),
         ("gtx16", "turing"),
+        // Cards without mesh shaders, which the engine needs to draw the world:
+        // GTX 10-series (Pascal) and everything older.
+        ("gtx10", "pascal"),
+        ("gt10", "pascal"),
+        ("titanxp", "pascal"),
+        ("titanx(pascal)", "pascal"),
+        ("quadrop", "pascal"),
+        ("gtx9", "maxwell"),
+        ("gtx7", "maxwell"),
+        ("gtx6", "maxwell"),
+        ("gtx5", "maxwell"),
+        ("gtx4", "maxwell"),
+        ("gt7", "maxwell"),
+        ("gt6", "maxwell"),
+        ("gt5", "maxwell"),
+        ("gt4", "maxwell"),
+        ("titanx", "maxwell"),
+        ("quadrom", "maxwell"),
+        ("quadrok", "maxwell"),
+        // Intel integrated graphics (no mesh shaders).
+        ("intel(r)uhd", "intelgfx"),
+        ("intel(r)hd", "intelgfx"),
+        ("intel(r)iris", "intelgfx"),
+        ("inteluhd", "intelgfx"),
+        ("intelhd", "intelgfx"),
+        ("inteliris", "intelgfx"),
         ("rtx30", "ampere"),
         ("rtx40", "ada"),
         ("rtx50", "blackwell"),
@@ -164,6 +201,83 @@ fn adapter_family(adapter: &str) -> &'static str {
         }
     }
     "unknown"
+}
+
+
+/// Why this graphics card cannot run the game, or `None` when it can (or when
+/// the card is not recognised, in which case the launch is allowed). The
+/// engine draws almost everything with mesh shaders, so cards without them
+/// start but show an empty world, and several also lack required Direct3D 12
+/// features. Set `POI_ALLOW_UNSUPPORTED=1` to launch anyway.
+pub(crate) fn gpu_unsupported_reason(hardware: &Hardware) -> Option<String> {
+    if std::env::var_os("POI_ALLOW_UNSUPPORTED").is_some() {
+        return None;
+    }
+    let gpu = hardware.gpu.as_deref().unwrap_or("This graphics card");
+    let why = match hardware.arch.as_str() {
+        "polaris" => "AMD RX 400 and RX 500 cards (Polaris) have no mesh shaders, enhanced barriers or Shader Model 6.6",
+        "gcn" => "AMD Radeon VII, RX Vega and older Radeon cards have no mesh shaders",
+        "rdna1" => "AMD RX 5000 cards (RDNA 1) have no mesh shaders",
+        "pascal" => "NVIDIA GTX 10-series cards have no mesh shaders",
+        "maxwell" => "NVIDIA GTX 900-series and older cards have no mesh shaders",
+        "intelgfx" => "Intel UHD, HD and Iris graphics do not support the required Direct3D 12 features",
+        _ => "",
+    };
+    if !why.is_empty() {
+        return Some(format!(
+            "{gpu} cannot run this game: {why}. The game would start with most of the world missing, or not start at all. Supported cards are NVIDIA RTX 20-series or newer and AMD RX 6000 or newer."
+        ));
+    }
+    match hardware.vram_bytes {
+        Some(vram) if vram > 0 && vram < 4 * 1024 * 1024 * 1024 => Some(format!(
+            "{gpu} has less than 4 GB of video memory. The game needs at least 8 GB (6 GB may work with reduced settings)."
+        )),
+        _ => None,
+    }
+}
+
+/// Why this PC's processor or memory cannot run the game, or `None`.
+pub(crate) fn pc_unsupported_reason() -> Option<String> {
+    if std::env::var_os("POI_ALLOW_UNSUPPORTED").is_some() {
+        return None;
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        if !(std::arch::is_x86_feature_detected!("avx2")
+            && std::arch::is_x86_feature_detected!("bmi2")
+            && std::arch::is_x86_feature_detected!("fma")
+            && std::arch::is_x86_feature_detected!("lzcnt"))
+        {
+            return Some(
+                "This processor does not support AVX2 (and BMI2, FMA, LZCNT). The game needs an Intel Core 4th generation (Haswell, 2013) or newer, or an AMD Ryzen. Some Pentium and Celeron models lack AVX2."
+                    .to_owned(),
+            );
+        }
+    }
+    match total_memory() {
+        Some(bytes) if bytes < 7 * 1024 * 1024 * 1024 => Some(
+            "This PC has less than 8 GB of memory. The game needs at least 16 GB (32 GB recommended)."
+                .to_owned(),
+        ),
+        _ => None,
+    }
+}
+
+#[cfg(windows)]
+fn total_memory() -> Option<u64> {
+    use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+    let mut status = MEMORYSTATUSEX {
+        dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: `status` is a valid, correctly sized MEMORYSTATUSEX.
+    unsafe { GlobalMemoryStatusEx(&mut status).ok()? };
+    Some(status.ullTotalPhys)
+}
+
+#[cfg(not(windows))]
+fn total_memory() -> Option<u64> {
+    None
 }
 
 #[cfg(test)]
@@ -202,8 +316,16 @@ mod tests {
             ("RX 9070 XT", "rdna4"),
             ("Intel(R) Arc(TM) A770 Graphics", "arc"),
             ("Intel Arc B580", "arc"),
-            ("Intel UHD Graphics", "unknown"),
+            ("Intel UHD Graphics", "intelgfx"),
+            ("Intel(R) Iris(R) Xe Graphics", "intelgfx"),
+            ("AMD Radeon RX 5700 XT", "rdna1"),
+            ("AMD Radeon RX Vega 64", "gcn"),
+            ("AMD Radeon VII", "gcn"),
+            ("NVIDIA GeForce GTX 980 Ti", "maxwell"),
             ("GeForce GTX 1660 SUPER", "turing"),
+            ("NVIDIA GeForce GTX 1080 Ti", "pascal"),
+            ("GeForce GTX 1060 6GB", "pascal"),
+            ("GeForce GTX 1650", "turing"),
             ("NVIDIA TITAN RTX", "turing"),
             ("Quadro RTX 5000", "turing"),
             ("RTX 2050", "ampere"),

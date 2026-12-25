@@ -629,9 +629,23 @@ async function main(): Promise<void> {
 async function detectHardware(): Promise<void> {
   try {
     state.hardware = await invoke<Hardware>('hardware_info')
-    if (state.hardware.arch === 'polaris' && !localStorage.getItem('poi-legacy-gpu-ack')) {
+    if (['polaris', 'gcn', 'rdna1', 'pascal', 'maxwell', 'intelgfx'].includes(state.hardware.arch) && !localStorage.getItem('poi-legacy-gpu-ack')) {
       localStorage.setItem('poi-legacy-gpu-ack', '1')
-      setNotice(t('Older GPU detected: RX 400/500 (Polaris) cards usually lack Direct3D 12 enhanced barriers, Shader Model 6.6 and mesh shaders. The game may refuse to start, and if it does start, geometry that needs mesh shaders is not drawn. See docs/COMPATIBILITY.md for the full requirements.'), true)
+      setNotice(
+        t('{0} cannot run this game: it has no mesh shaders (and may lack other required Direct3D 12 features), so POI will not start it. Supported cards are NVIDIA RTX 20-series or newer and AMD RX 6000 or newer. See the compatibility list in README.md.', state.hardware.gpu ?? t('This graphics card')),
+        true,
+      )
+    }
+    {
+      // Cards that are allowed to start but are below the recommended hardware or untested.
+      const gpu = state.hardware.gpu ?? ''
+      const vram = state.hardware.vramBytes ?? 0
+      const blocked = ['polaris', 'gcn', 'rdna1', 'pascal', 'maxwell', 'intelgfx'].includes(state.hardware.arch)
+      const caution = /gtx\s*16/i.test(gpu) || state.hardware.arch === 'arc' || (vram > 0 && vram < 7.5 * 1024 ** 3)
+      if (!blocked && caution && !localStorage.getItem('poi-gpu-caution-ack')) {
+        localStorage.setItem('poi-gpu-caution-ack', '1')
+        setNotice(t('{0} is below the recommended hardware or untested (the game wants an RTX 20-series or RX 6000 or newer with 8 GB of video memory). POI will start it, but expect problems. See the compatibility list in README.md.', gpu || t('This graphics card')), false)
+      }
     }
     if (state.boot.firstRun) {
       const vendorPreset = presetForVendor(state.hardware.vendorId)
