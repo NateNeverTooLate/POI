@@ -30,6 +30,14 @@ jobs:
           if (-not $raw) { throw 'The repository secret RELEASES_TOKEN is missing or empty. Add it under Settings > Secrets and variables > Actions > Repository secrets in THIS repository (see docs/RELEASES.md).' }
           $token = $raw.Trim()
           if ($token -ne $raw) { throw 'RELEASES_TOKEN contains a space or line break at the start or end. Delete the secret and add it again, pasting only the token.' }
+          # Safe diagnostics: never prints the token, only what kind of value it looks like.
+          $kind = if ($token.StartsWith('github_pat_')) { 'fine-grained token (github_pat_...)' }
+                  elseif ($token.StartsWith('ghp_')) { 'classic token (ghp_...)' }
+                  elseif ($token.StartsWith('gho_') -or $token.StartsWith('ghu_') -or $token.StartsWith('ghs_')) { 'an OAuth or app token (not a personal access token)' }
+                  else { 'NOT a GitHub token (a token starts with github_pat_ or ghp_)' }
+          Write-Host "RELEASES_TOKEN: length $($token.Length), looks like $kind"
+          if ($token -match '["'']') { Write-Host 'WARNING: the value contains quote characters. Paste the token without quotes.' }
+          if ($token -match '\s') { Write-Host 'WARNING: the value contains a space or line break inside it.' }
           try {
             $repo = Invoke-RestMethod -Uri 'https://api.github.com/repos/NateNeverTooLate/POI-releases' -Headers @{ Authorization = "Bearer $token"; 'User-Agent' = 'poi-build'; Accept = 'application/vnd.github+json' }
           } catch {
