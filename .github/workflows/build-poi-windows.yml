@@ -18,15 +18,39 @@ env:
 jobs:
   build:
     runs-on: windows-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - name: Check the release token (fail early, before the long build)
+      - name: Check the release token with GitHub (fail early, before the long build)
         shell: pwsh
         run: |
-          if (-not $env:RELEASES_TOKEN) {
-            throw 'The repository secret RELEASES_TOKEN is missing or empty. Add it under Settings > Secrets and variables > Actions > Repository secrets in THIS repository (see docs/RELEASES.md).'
+          $raw = $env:RELEASES_TOKEN
+          if (-not $raw) { throw 'The repository secret RELEASES_TOKEN is missing or empty. Add it under Settings > Secrets and variables > Actions > Repository secrets in THIS repository (see docs/RELEASES.md).' }
+          $token = $raw.Trim()
+          if ($token -ne $raw) { throw 'RELEASES_TOKEN contains a space or line break at the start or end. Delete the secret and add it again, pasting only the token.' }
+          try {
+            $repo = Invoke-RestMethod -Uri 'https://api.github.com/repos/NateNeverTooLate/POI-releases' -Headers @{ Authorization = "Bearer $token"; 'User-Agent' = 'poi-build'; Accept = 'application/vnd.github+json' }
+          } catch {
+            $code = [int]$_.Exception.Response.StatusCode
+            if ($code -eq 401) { throw 'GitHub rejected RELEASES_TOKEN (401 Bad credentials): the token is wrong, expired or revoked. Create a new token and save it again as the secret.' }
+            if ($code -eq 404) { throw 'GitHub cannot see NateNeverTooLate/POI-releases with this token (404). Check the repository exists and the token is allowed to access it.' }
+            throw "GitHub returned HTTP $code when checking the token."
           }
+          if (-not $repo.permissions.push) { throw 'RELEASES_TOKEN can see POI-releases but cannot write to it. Give the token the permission Contents: Read and write.' }
+          Write-Host "Token OK: can publish to $($repo.full_name)"
+      - name: Work out the release tag
+        id: tag
+        shell: pwsh
+        run: |
+          $tag = '${{ inputs.tag }}'
+          if (-not $tag) {
+            $version = (Get-Content launcher/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+            $tag = "v$version"
+          }
+          Write-Host "Release tag: $tag"
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
       - uses: dtolnay/rust-toolchain@stable
       - name: Install pinned toolchain
         run: rustup show
@@ -109,8 +133,8 @@ jobs:
           # Source stays private; only the finished downloads go to this public repository.
           repository: NateNeverTooLate/POI-releases
           token: ${{ secrets.RELEASES_TOKEN }}
-          tag_name: ${{ inputs.tag }}
-          name: POI ${{ inputs.tag }}
+          tag_name: ${{ needs.build.outputs.tag }}
+          name: POI ${{ needs.build.outputs.tag }}
           generate_release_notes: true
           files: |
             dist/POI-Setup.exe
