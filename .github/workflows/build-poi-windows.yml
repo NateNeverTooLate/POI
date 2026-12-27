@@ -43,7 +43,16 @@ jobs:
           } catch {
             $code = [int]$_.Exception.Response.StatusCode
             if ($code -eq 401) { throw 'GitHub rejected RELEASES_TOKEN (401 Bad credentials): the token is wrong, expired or revoked. Create a new token and save it again as the secret.' }
-            if ($code -eq 404) { throw 'GitHub cannot see NateNeverTooLate/POI-releases with this token (404). Check the repository exists and the token is allowed to access it.' }
+            if ($code -eq 404) {
+              $h = @{ Authorization = "Bearer $token"; 'User-Agent' = 'poi-build'; Accept = 'application/vnd.github+json' }
+              try { $me = Invoke-RestMethod -Uri 'https://api.github.com/user' -Headers $h; Write-Host "This token belongs to the GitHub account: $($me.login)" } catch { Write-Host 'Could not read the account this token belongs to.' }
+              try {
+                $list = Invoke-RestMethod -Uri 'https://api.github.com/user/repos?per_page=100&affiliation=owner,collaborator,organization_member' -Headers $h
+                $names = $list | ForEach-Object { $_.full_name + $(if ($_.private) { ' (private)' } else { ' (public)' }) }
+                Write-Host ('Repositories this token can access: ' + ($names -join ', '))
+              } catch { Write-Host 'Could not list the repositories this token can access.' }
+              throw 'GitHub cannot see NateNeverTooLate/POI-releases with this token (404). The repository does not exist under exactly that name, or it is private and the token was not given access to it. Compare with the account and repository list printed above.'
+            }
             throw "GitHub returned HTTP $code when checking the token."
           }
           if (-not $repo.permissions.push) { throw 'RELEASES_TOKEN can see POI-releases but cannot write to it. Give the token the permission Contents: Read and write.' }
