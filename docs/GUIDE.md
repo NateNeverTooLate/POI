@@ -4,7 +4,7 @@ A step-by-step walkthrough for installing, setting up and fixing POI. If you onl
 
 ## 1. Installing
 
-**Installer (recommended):** download `POI-Setup.exe` and `SHA256SUMS.txt` from the same [release](https://github.com/NateNeverTooLate/POI-releases/releases), compare the hash (`Get-FileHash -Algorithm SHA256 .\POI-Setup.exe`), then run it. It installs for your user only and does not need administrator rights.
+**Installer (recommended):** download `POI-Setup.exe` and `SHA256SUMS.txt` from the same [release](https://github.com/NateNeverTooLate/POI/releases), compare the hash (`Get-FileHash -Algorithm SHA256 .\POI-Setup.exe`), then run it. It installs for your user only and does not need administrator rights.
 
 **Portable zip:** extract `poi-win64.zip` to a writable folder. Keep `poi-launcher.exe` beside `poi.exe`. Add an empty `poi-portable.txt` next to the launcher before first launch to keep settings in that folder.
 
@@ -53,7 +53,7 @@ Honest expectations:
 
 ## 7. Updating and going back
 
-POI checks the public POI-releases repository when it starts and shows an **Update** banner when a newer version exists.
+POI checks the POI releases page when it starts and shows an **Update** banner when a newer version exists.
 
 **Install all:** *System → Runtimes → Install all* downloads every runtime that is missing or damaged, including the optional ones. *Install recommended* stays available for just the files your GPU needs.
 

@@ -63,7 +63,7 @@ To override the hardware block on your own responsibility (for example if POI mi
 
 ## Install POI
 
-1. Open the **[Releases](https://github.com/NateNeverTooLate/POI-releases/releases)** page.
+1. Open the **[Releases](https://github.com/NateNeverTooLate/POI/releases)** page.
 2. Download **`POI-Setup.exe`** and **`SHA256SUMS.txt`** from the same release.
 3. *(Recommended)* Check the download. In PowerShell:
    ```powershell

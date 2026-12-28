@@ -21,7 +21,7 @@ mod history;
 mod install;
 pub use history::previous_releases;
 
-pub const REPO: &str = "NateNeverTooLate/POI-releases";
+pub const REPO: &str = "NateNeverTooLate/POI";
 
 /// Read the release stamp without executing the configured runtime.
 pub(crate) fn installed_build_id(path: &Path) -> Option<String> {
@@ -58,15 +58,15 @@ impl Source {
 
     fn api(self) -> &'static str {
         match self {
-            Source::GitHub => "https://api.github.com/repos/NateNeverTooLate/POI-releases/releases",
-            Source::Mirror => "https://api.github.com/repos/NateNeverTooLate/POI-releases/releases",
+            Source::GitHub => "https://api.github.com/repos/NateNeverTooLate/POI/releases",
+            Source::Mirror => "https://api.github.com/repos/NateNeverTooLate/POI/releases",
         }
     }
 
     fn page(self) -> String {
         match self {
             Source::GitHub => format!("https://github.com/{REPO}/releases"),
-            Source::Mirror => "https://github.com/NateNeverTooLate/POI-releases/releases".to_owned(),
+            Source::Mirror => "https://github.com/NateNeverTooLate/POI/releases".to_owned(),
         }
     }
 }

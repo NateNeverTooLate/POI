@@ -14,7 +14,6 @@ env:
   #   SIGN_PFX_PASSWORD password of that certificate
   SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
   SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
-  RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
 jobs:
   build:
     runs-on: windows-latest
@@ -23,40 +22,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - name: Check the release token with GitHub (fail early, before the long build)
-        shell: pwsh
-        run: |
-          $raw = $env:RELEASES_TOKEN
-          if (-not $raw) { throw 'The repository secret RELEASES_TOKEN is missing or empty. Add it under Settings > Secrets and variables > Actions > Repository secrets in THIS repository (see docs/RELEASES.md).' }
-          $token = $raw.Trim()
-          if ($token -ne $raw) { throw 'RELEASES_TOKEN contains a space or line break at the start or end. Delete the secret and add it again, pasting only the token.' }
-          # Safe diagnostics: never prints the token, only what kind of value it looks like.
-          $kind = if ($token.StartsWith('github_pat_')) { 'fine-grained token (github_pat_...)' }
-                  elseif ($token.StartsWith('ghp_')) { 'classic token (ghp_...)' }
-                  elseif ($token.StartsWith('gho_') -or $token.StartsWith('ghu_') -or $token.StartsWith('ghs_')) { 'an OAuth or app token (not a personal access token)' }
-                  else { 'NOT a GitHub token (a token starts with github_pat_ or ghp_)' }
-          Write-Host "RELEASES_TOKEN: length $($token.Length), looks like $kind"
-          if ($token -match '["'']') { Write-Host 'WARNING: the value contains quote characters. Paste the token without quotes.' }
-          if ($token -match '\s') { Write-Host 'WARNING: the value contains a space or line break inside it.' }
-          try {
-            $repo = Invoke-RestMethod -Uri 'https://api.github.com/repos/NateNeverTooLate/POI-releases' -Headers @{ Authorization = "Bearer $token"; 'User-Agent' = 'poi-build'; Accept = 'application/vnd.github+json' }
-          } catch {
-            $code = [int]$_.Exception.Response.StatusCode
-            if ($code -eq 401) { throw 'GitHub rejected RELEASES_TOKEN (401 Bad credentials): the token is wrong, expired or revoked. Create a new token and save it again as the secret.' }
-            if ($code -eq 404) {
-              $h = @{ Authorization = "Bearer $token"; 'User-Agent' = 'poi-build'; Accept = 'application/vnd.github+json' }
-              try { $me = Invoke-RestMethod -Uri 'https://api.github.com/user' -Headers $h; Write-Host "This token belongs to the GitHub account: $($me.login)" } catch { Write-Host 'Could not read the account this token belongs to.' }
-              try {
-                $list = Invoke-RestMethod -Uri 'https://api.github.com/user/repos?per_page=100&affiliation=owner,collaborator,organization_member' -Headers $h
-                $names = $list | ForEach-Object { $_.full_name + $(if ($_.private) { ' (private)' } else { ' (public)' }) }
-                Write-Host ('Repositories this token can access: ' + ($names -join ', '))
-              } catch { Write-Host 'Could not list the repositories this token can access.' }
-              throw 'GitHub cannot see NateNeverTooLate/POI-releases with this token (404). The repository does not exist under exactly that name, or it is private and the token was not given access to it. Compare with the account and repository list printed above.'
-            }
-            throw "GitHub returned HTTP $code when checking the token."
-          }
-          if (-not $repo.permissions.push) { throw 'RELEASES_TOKEN can see POI-releases but cannot write to it. Give the token the permission Contents: Read and write.' }
-          Write-Host "Token OK: can publish to $($repo.full_name)"
       - name: Work out the release tag
         id: tag
         shell: pwsh
@@ -147,9 +112,6 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          # Source stays private; only the finished downloads go to this public repository.
-          repository: NateNeverTooLate/POI-releases
-          token: ${{ secrets.RELEASES_TOKEN }}
           tag_name: ${{ needs.build.outputs.tag }}
           name: POI ${{ needs.build.outputs.tag }}
           generate_release_notes: true
