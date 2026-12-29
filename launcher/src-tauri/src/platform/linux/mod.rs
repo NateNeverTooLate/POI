@@ -102,3 +102,8 @@ pub(crate) fn host_facts(
 pub(crate) fn dry_check(c: Config) -> anyhow::Result<String> {
     crate::process::dry_check(c)
 }
+
+/// Direct3D 12 does not exist here: the launch check uses the card's name alone.
+pub(crate) fn gpu_caps() -> Option<crate::hardware::GpuCaps> {
+    None
+}

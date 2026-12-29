@@ -204,6 +204,14 @@ fn adapter_family(adapter: &str) -> &'static str {
 }
 
 
+/// What the graphics driver itself says about the card (Direct3D 12). A field is
+/// `None` when the question could not be asked, never when the answer is "no".
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct GpuCaps {
+    pub(crate) device: bool,
+    pub(crate) mesh_shaders: Option<bool>,
+}
+
 /// Why this graphics card cannot run the game, or `None` when it can (or when
 /// the card is not recognised, in which case the launch is allowed). The
 /// engine draws almost everything with mesh shaders, so cards without them
@@ -228,12 +236,32 @@ pub(crate) fn gpu_unsupported_reason(hardware: &Hardware) -> Option<String> {
             "{gpu} cannot run this game: {why}. The game would start with most of the world missing, or not start at all. Supported cards are NVIDIA RTX 20-series or newer and AMD RX 6000 or newer."
         ));
     }
-    match hardware.vram_bytes {
-        Some(vram) if vram > 0 && vram < 4 * 1024 * 1024 * 1024 => Some(format!(
+    if let Some(vram) = hardware.vram_bytes
+        && vram > 0
+        && vram < 4 * 1024 * 1024 * 1024
+    {
+        return Some(format!(
             "{gpu} has less than 4 GB of video memory. The game needs at least 8 GB (6 GB may work with reduced settings)."
-        )),
-        _ => None,
+        ));
     }
+    // The name did not settle it: ask the driver. Only a clear "no mesh shaders" blocks the
+    // launch. A device that cannot be made, or a question that cannot be asked, never does,
+    // so a slow or odd driver cannot lock a working PC out.
+    let caps = crate::platform::gpu_caps()?;
+    if caps.device && caps.mesh_shaders == Some(false) {
+        let recent_family = ["turing", "ampere", "ada", "blackwell", "rdna2", "rdna3", "rdna4", "arc"]
+            .contains(&hardware.arch.as_str());
+        return Some(if recent_family {
+            format!(
+                "{gpu} is a card that should support mesh shaders, but its graphics driver says it does not. The driver is probably out of date or broken: install the newest driver from NVIDIA, AMD or Intel (a clean install helps), restart, and try again."
+            )
+        } else {
+            format!(
+                "{gpu} reports no mesh shader support, which the game needs. Supported cards are NVIDIA RTX 20-series or newer and AMD RX 6000 or newer."
+            )
+        });
+    }
+    None
 }
 
 /// Why this PC's processor or memory cannot run the game, or `None`.

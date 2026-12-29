@@ -471,6 +471,9 @@ pub(crate) struct Facts {
     /// NVIDIA's driver version (e.g. 572.16), from the user-mode driver version.
     #[cfg(windows)]
     pub(crate) nvidia_driver: Option<(u32, u32)>,
+    /// The user-mode driver version of the card shown, for every maker.
+    #[cfg(windows)]
+    pub(crate) umd: Option<u64>,
     /// Hardware (non-software) adapters.
     #[cfg(windows)]
     pub(crate) adapters: usize,

@@ -125,6 +125,7 @@ fn adapter_facts(
         facts.vendor = card.vendor;
         facts.vram_gb = card.vram as f64 / (1u64 << 30) as f64;
         facts.luid = Some((card.luid.LowPart, card.luid.HighPart));
+        facts.umd = card.umd;
         if card.vendor == 0x10de {
             facts.nvidia_driver = card.umd.and_then(nvidia_version);
             facts.hags = query(card.luid);
@@ -192,18 +193,45 @@ pub(crate) fn check_gpu(facts: &Facts) -> Check {
     }
 }
 
+/// The oldest AMD and Intel user-mode driver versions POI recommends.
+const MIN_AMD_DRIVER: [u32; 4] = [32, 0, 21013, 1000]; // Adrenalin 25.6.1
+const MIN_INTEL_DRIVER: [u32; 4] = [32, 0, 101, 6877];
+
 pub(crate) fn check_driver(facts: &Facts) -> Option<Check> {
-    let (major, minor) = facts.nvidia_driver?;
-    let title = "NVIDIA driver";
-    let detail = format!("Version {major}.{minor:02}.");
-    Some(if (major, minor) >= MIN_NVIDIA_DRIVER {
+    if let Some((major, minor)) = facts.nvidia_driver {
+        let title = "NVIDIA driver";
+        let detail = format!("Version {major}.{minor:02}.");
+        return Some(if (major, minor) >= MIN_NVIDIA_DRIVER {
+            Check::new("driver", title, Status::Ok, detail)
+        } else {
+            Check::new(
+                "driver",
+                title,
+                Status::Warn,
+                format!("{detail} Older than {}.{:02}: update for DLSS 4 / Frame Generation and fewer driver resets.", MIN_NVIDIA_DRIVER.0, MIN_NVIDIA_DRIVER.1),
+            )
+            .fix("Get the latest driver", false, false)
+        });
+    }
+    let (title, floor) = match facts.vendor {
+        0x1002 => ("AMD driver", MIN_AMD_DRIVER),
+        0x8086 => ("Intel driver", MIN_INTEL_DRIVER),
+        _ => return None,
+    };
+    let umd = facts.umd.filter(|v| *v != 0)?;
+    let version = [48, 32, 16, 0].map(|shift| ((umd >> shift) & 0xffff) as u32);
+    let detail = format!("Version {}.{}.{}.{}.", version[0], version[1], version[2], version[3]);
+    Some(if version >= floor {
         Check::new("driver", title, Status::Ok, detail)
     } else {
         Check::new(
             "driver",
             title,
             Status::Warn,
-            format!("{detail} Older than {}.{:02}: update for DLSS 4 / Frame Generation and fewer driver resets.", MIN_NVIDIA_DRIVER.0, MIN_NVIDIA_DRIVER.1),
+            format!(
+                "{detail} Older than {}.{}.{}.{}: update the graphics driver for fewer crashes and missing graphics.",
+                floor[0], floor[1], floor[2], floor[3]
+            ),
         )
         .fix("Get the latest driver", false, false)
     })

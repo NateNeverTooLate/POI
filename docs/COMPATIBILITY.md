@@ -17,6 +17,17 @@ POI checks the graphics card, processor and memory before every launch and block
 | Direct3D 12 enhanced barriers | "POI requires Direct3D 12 enhanced barriers" |
 | Direct3D 12 Agility SDK files in a `D3D12` folder beside `poi.exe` | Error `0x887E0003` "SDK version configuration is invalid". Fix: **System → Runtimes → Install all** |
 
+## Graphics driver checks
+
+POI decides in three steps, and each step is built so that a slow, odd or unreadable driver can never lock a working PC out:
+
+1. **The card's name** identifies families that cannot work (GTX 10-series and older, RX 5000 and older, Intel integrated graphics). This blocks the launch.
+2. **The driver is asked** whether the card supports mesh shaders. The question runs on its own thread with an 8-second limit. Only a clear "no" blocks the launch. If the driver does not answer, or the question cannot be asked (for example Windows 10 before version 2004), POI does not block.
+   If the card is from a family that should support mesh shaders but the driver says no, POI tells you the **driver is probably out of date** and to install the newest one, instead of calling the card unsupported.
+3. **PC Setup** compares the driver version with a recommended minimum and shows a warning, not a block: NVIDIA 572.16, AMD 32.0.21013.1000 (Adrenalin 25.6.1), Intel 32.0.101.6877.
+
+Enhanced barriers and Shader Model 6.6 are shown in PC Setup but do not block a launch, because the engine brings its own Direct3D 12 files and Windows' built-in answer can be stricter than the real result.
+
 ## Optional features and what happens without them
 
 | Feature | Without it |

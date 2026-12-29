@@ -557,6 +557,56 @@ pub(crate) fn host_fit(luid: (u32, i32)) -> HostFit {
     }
 }
 
+/// What Direct3D 12 says about one adapter, for the launch check. A field is
+/// `None` when the question could not be asked, never when the answer is "no".
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Caps {
+    /// A feature level 12.0 device could be made.
+    pub(crate) device: bool,
+    /// Mesh shader tier 1 or better. Windows 10 before 2004 cannot be asked.
+    pub(crate) mesh_shaders: Option<bool>,
+}
+
+/// [`Caps`] of the adapter with this LUID. Read-only: one device, released on return.
+pub(crate) fn caps(luid: (u32, i32)) -> Caps {
+    use windows::Win32::Foundation::LUID;
+    use windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_12_0;
+    use windows::Win32::Graphics::Direct3D12::{
+        D3D12_FEATURE_D3D12_OPTIONS7, D3D12_FEATURE_DATA_D3D12_OPTIONS7, D3D12_MESH_SHADER_TIER_NOT_SUPPORTED,
+        D3D12CreateDevice, ID3D12Device,
+    };
+    use windows::Win32::Graphics::Dxgi::{CreateDXGIFactory1, IDXGIAdapter1, IDXGIFactory4};
+    // SAFETY: DXGI and D3D12 own every object; the feature structure is typed
+    // and passed with its own size, and read only on success.
+    unsafe {
+        let Ok(factory) = CreateDXGIFactory1::<IDXGIFactory4>() else { return Caps::default() };
+        let Ok(adapter) = factory.EnumAdapterByLuid::<IDXGIAdapter1>(LUID { LowPart: luid.0, HighPart: luid.1 }) else {
+            return Caps::default();
+        };
+        let mut device: Option<ID3D12Device> = None;
+        if D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_12_0, &mut device).is_err() {
+            return Caps::default();
+        }
+        let Some(device) = device else { return Caps::default() };
+        let mut options = D3D12_FEATURE_DATA_D3D12_OPTIONS7::default();
+        let mesh_shaders = device
+            .CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS7, (&raw mut options).cast(), size_of_val(&options) as u32)
+            .is_ok()
+            .then(|| options.MeshShaderTier != D3D12_MESH_SHADER_TIER_NOT_SUPPORTED);
+        Caps { device: true, mesh_shaders }
+    }
+}
+
+/// [`caps`] on its own thread, so a graphics driver that hangs can never hang
+/// the launcher: after `limit` the answer is simply unknown.
+pub(crate) fn caps_timeout(luid: (u32, i32), limit: std::time::Duration) -> Option<Caps> {
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::Builder::new().name("poi-gpu-caps".into()).spawn(move || {
+        let _ = sender.send(caps(luid));
+    }).ok()?;
+    receiver.recv_timeout(limit).ok()
+}
+
 /// The live driver settings, for the elevated helper only.
 pub(crate) struct LiveDrs;
 

@@ -37,3 +37,11 @@ pub(crate) fn install_compiler(_: bool) -> Result<String> {
 pub(crate) fn host_facts(_: &Path, _: &Config, facts: super::Capabilities) -> super::Capabilities {
     facts
 }
+
+/// Direct3D 12's answers for the card POI would use, or `None` when they could
+/// not be read in time (the launch check then relies on the card's name alone).
+pub(crate) fn gpu_caps() -> Option<crate::hardware::GpuCaps> {
+    let card = hardware::adapters().into_iter().next()?;
+    let caps = dxr::caps_timeout((card.luid.LowPart, card.luid.HighPart), std::time::Duration::from_secs(8))?;
+    Some(crate::hardware::GpuCaps { device: caps.device, mesh_shaders: caps.mesh_shaders })
+}
