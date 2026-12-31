@@ -165,7 +165,8 @@ pub fn previous_releases() -> Result<Vec<UpdateInfo>> {
 pub(super) fn build_stamp(exe: &[u8]) -> Result<&[u8]> {
     ensure!(exe.starts_with(b"MZ"), "Not a POI executable");
     let mut stamp = None;
-    for (offset, _) in exe.iter().enumerate().filter(|(_, b)| **b == b'V') {
+    // The marker text starts with this letter; skip straight to those positions.
+    for (offset, _) in exe.iter().enumerate().filter(|(_, b)| **b == b'P') {
         let Some(id) = exe[offset..]
             .strip_prefix(b"POI-BUILD-ID:")
             .and_then(|tail| tail.get(..28))
@@ -191,7 +192,11 @@ pub(super) fn build_stamp(exe: &[u8]) -> Result<&[u8]> {
 // also carries a build ID, so require the launcher's config filename as well.
 pub(super) fn launcher_backup(bytes: &[u8]) -> bool {
     const CONFIG: &[u8] = b"launcher-config.json";
-    build_stamp(bytes).is_ok() && bytes.windows(CONFIG.len()).any(|word| word == CONFIG)
+    // Backups left by earlier preview builds carry the older marker spelling.
+    const MARKERS: [&[u8]; 2] = [b"POI-BUILD-ID:", b"VODKA-BUILD-ID:"];
+    bytes.starts_with(b"MZ")
+        && bytes.windows(CONFIG.len()).any(|word| word == CONFIG)
+        && MARKERS.iter().any(|marker| bytes.windows(marker.len()).any(|word| word == *marker))
 }
 
 pub(super) fn verify_pair(tag: &str, core: &[u8], launcher: &[u8]) -> Result<()> {

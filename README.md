@@ -98,6 +98,7 @@ More detail is in the **[guide](docs/GUIDE.md)**.
 |---|---|
 | POI says your graphics card cannot run the game | See the table above. The card lacks mesh shaders or required Direct3D 12 features; no setting can add them |
 | Most of the world is invisible, only hair or smoke shows | The card has no mesh shaders. This is the same limit and is why POI blocks those cards |
+| Update says "A launcher backup already exists" | A leftover file from an earlier update (`poi-launcher.exe.old` in the install folder) is in the way. POI 0.8.2 removes it itself. On an older version: close POI completely (also from Task Manager), delete that file, and press Update again, or run the newest `POI-Setup.exe` |
 | "Select the POI executable (poi.exe)" when updating | POI is still using an old saved engine path. Press **Use poi.exe from this install** in the notice, or set **Settings → Launcher → Folders → POI core** to the `poi.exe` in your install folder |
 | Launcher says WebView2 is missing | Install or repair the Evergreen **WebView2 Runtime**, then reopen POI |
 | A runtime shows as failed | **System → Runtimes → Repair** |

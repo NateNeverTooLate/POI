@@ -295,9 +295,12 @@ impl<'a> Journal<'a> {
         // process cleans up this one backup after the old launcher exits.
         let backup = if running {
             let path = append_suffix(dest, ".old");
+            // A backup left by an earlier update is removed here when it is recognisably
+            // ours, so an update never has to wait for a restart to clean up.
+            super::cleanup_backup(&path);
             ensure!(
                 metadata(&path)?.is_none(),
-                "A launcher backup already exists at {}. Close all POI windows, wait for the old launcher to exit, then reopen POI and retry.",
+                "A leftover launcher backup at {} is still in use. Close every other POI window (check the system tray and Task Manager), or delete that file yourself, then press Update again.",
                 path.display()
             );
             path

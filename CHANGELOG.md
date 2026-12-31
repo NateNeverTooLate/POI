@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2
+
+- **Fix: updates no longer get stuck on a leftover launcher backup.** The launcher recognised its own backup by scanning for a build marker, and the scan looked for the wrong first letter, so the backup was never recognised or removed. The scan is fixed, the updater now removes a recognisable leftover itself before updating, and the same fix repairs the checks that compare the launcher with the POI core.
+
 ## 0.8.1 - Launcher startup crash fix with mod proxies and native Ultrawide Auto resolution
 
 **Upgrade from v0.8.0.** Keep your shader cache. Zero shader or runtime changes (all 25,904 verified programs and existing driver pipelines stay 100% warm).

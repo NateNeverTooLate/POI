@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to create. Use the app version, e.g. v0.8.1'
+        description: 'Release tag to create. Use the app version, e.g. v0.8.2'
         required: true
-        default: 'v0.8.1'
+        default: 'v0.8.2'
 permissions:
   contents: write
 env:
