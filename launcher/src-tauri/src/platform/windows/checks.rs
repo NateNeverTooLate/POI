@@ -659,6 +659,37 @@ pub(crate) fn check_dxr(facts: &Facts, exe: Option<&Path>) -> Option<Check> {
 }
 
 /// Every check, for the launcher's config and the settings it read.
+fn drive_letter(path: &Path) -> Option<char> {
+    let text = path.to_str()?;
+    let mut chars = text.chars();
+    let letter = chars.next()?;
+    (letter.is_ascii_alphabetic() && chars.next() == Some(':')).then(|| letter.to_ascii_uppercase())
+}
+
+/// Where the game and POI's cache live. A hard disk is the main cause of slow loading and
+/// stutter while driving, so say so plainly and say what helps. Unknown drives say nothing.
+pub(crate) fn check_storage(config: &Config) -> Option<Check> {
+    let game = drive_letter(&config.paths.game_dir).and_then(super::pagefile::solid_state);
+    let cache = drive_letter(&config.paths.cache_dir).and_then(super::pagefile::solid_state);
+    let title = "Game storage";
+    match (game, cache) {
+        (Some(false), _) => Some(Check::new(
+            "storage",
+            title,
+            Status::Warn,
+            "The game is on a hard disk. Loading is slower and driving can stutter. Moving the game to an SSD is the biggest improvement. Until then try Settings → Experimental → Apply Smooth driving.".to_owned(),
+        )),
+        (_, Some(false)) => Some(Check::new(
+            "storage",
+            title,
+            Status::Warn,
+            "POI's cache folder is on a hard disk. Move it to an SSD under Settings → Launcher → Folders to shorten loading and reduce stutter.".to_owned(),
+        )),
+        (Some(true), _) => Some(Check::new("storage", title, Status::Ok, "The game is on a solid-state drive.".to_owned())),
+        _ => None,
+    }
+}
+
 pub(crate) fn run_checks(config: &Config, root: &Path, console: &str, texture: &str) -> Vec<Check> {
     let facts = facts();
     let procs = processes();
@@ -677,6 +708,7 @@ pub(crate) fn run_checks(config: &Config, root: &Path, console: &str, texture: &
     }
     checks.extend(check_hags(&facts));
     checks.push(check_game_files(&config.paths.game_dir));
+    checks.extend(check_storage(config));
     checks.push(check_shader_replace(config, root));
     checks.push(check_controllers(&procs));
     checks.extend(check_overlays(&procs));

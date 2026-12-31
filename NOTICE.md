@@ -10,7 +10,7 @@ Hardware-requirement research for older and low-end graphics cards also draws on
 
 ## Third-party components downloaded at install time
 
-POI's runtime installer downloads these files from their publishers' own release pages, verifies each against a fixed SHA-256 hash, and does not redistribute them: Microsoft Direct3D 12 Agility SDK, NVIDIA DLSS and Streamline, AMD FidelityFX, Intel XeSS, SDL3, and the community tools dlss-unlocked, MFG-Unlocker and dlssg_for_sm86. Each is governed by its own licence at its own repository.
+POI's runtime installer downloads these files from their publishers' own release pages, verifies each against a fixed SHA-256 hash, and does not redistribute them: Microsoft Direct3D 12 Agility SDK, NVIDIA DLSS and Streamline, AMD FidelityFX, Intel XeSS, SDL3, and the community tools dlss-unlocked, MFG-Unlocker and dlssg_for_sm86. The optional multiplayer client and server come from the FasterMP project (GPL-3.0-or-later, source at https://github.com/traidy2222/FasterMP). POI downloads them from that project's site on request, checks fixed SHA-256 values, and does not modify them. Each is governed by its own licence at its own repository.
 
 ## Credits carried over from the project this one is based on
 

@@ -161,7 +161,7 @@ const DRIVE_FIXED: u32 = 3;
 const FILE_READ_ONLY_VOLUME: u32 = 0x0008_0000;
 
 /// No seek penalty means an SSD. Unknown when Windows does not say.
-fn solid_state(letter: char) -> Option<bool> {
+pub(super) fn solid_state(letter: char) -> Option<bool> {
     use windows::Win32::Storage::FileSystem::{
         CreateFileW, FILE_FLAGS_AND_ATTRIBUTES, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
     };

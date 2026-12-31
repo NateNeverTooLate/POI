@@ -151,6 +151,11 @@ fn check_dir(dir: &Path) -> Result<bool> {
     Ok(true)
 }
 
+/// The mods folder beside the POI core (where the multiplayer client is installed).
+pub(crate) fn default_dir(config: &Config) -> Result<PathBuf> {
+    Ok(runner(config)?.join("mods"))
+}
+
 fn runner(config: &Config) -> Result<&Path> {
     let exe = &config.paths.larp_exe;
     let dir = exe.parent().context("Choose the POI core in Settings → Launcher → Folders first.")?;

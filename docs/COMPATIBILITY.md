@@ -73,6 +73,10 @@ Fast travel makes the game load a lot of new world data. Three things cause hitc
 
 **What "console-style" loading means here.** An Xbox streams from a fast SSD with dedicated hardware that decompresses data, loads only the texture detail actually needed, and ships shaders already compiled. The engine already emulates the decompression and has an adaptive texture-streaming limit. POI's **Smooth driving (hard disk)** preset turns on the PC equivalents together: shaders prepared before play, cutscene shaders preloaded, adaptive streaming, a read-ahead and two disk reader threads. Writing a true deferred-loading system (loading world data in the background in priority order) is engine work that needs a Windows build and real testing; POI does not do that yet and cannot be tested from here.
 
+## Game storage check
+
+PC Setup has a **Game storage** row. It says when the game, or POI's cache folder, is on a hard disk, because that is the usual cause of slow loading and of stutter while driving. It reads only the drive type and changes nothing. The fix that works is an SSD for the game and the cache folder (Settings → Launcher → Folders).
+
 ## Update says "Select the POI executable (poi.exe)"
 
 POI remembers which engine file to use. If that saved path still points at an old file name (for example

@@ -24,6 +24,7 @@ Main features:
 | **GPU-aware interface** | Black with green (NVIDIA), red (AMD) or blue (Intel) accents, chosen on first run |
 | **Hardware check** | POI reads your graphics card, processor and memory and **refuses to start the game on hardware that cannot run it**, with the reason |
 | **Driver checks** | POI asks the graphics driver what the card supports, tells you when the driver is out of date, and never blocks on a slow or unreadable answer |
+| **Multiplayer** | **Multiplayer** tab: install the client, host a server for friends (Windows and Linux), and pick a way for them to connect (home network, port forwarding, Tailscale or your own tailnet). POI never scans ports |
 | **Runtimes** | **System → Runtimes** installs, verifies (hash check) and repairs every runtime. **Install all** fetches everything missing |
 | **PC Setup** | Checks page file, GPU scheduling, drivers, RAM and disk space and applies recommended fixes |
 | **Quality levels** | **Settings → Experimental**: Ultra low, Low, Medium, High, Ultra high, with Undo |
@@ -105,7 +106,7 @@ More detail is in the **[guide](docs/GUIDE.md)**.
 | Cutscenes fail after a mission loads in sections | **Settings → Fixes**: turn on **Preload cutscene shaders** and **Smoother streaming** |
 | Want to report a bug | Use the **Report issue** button, which pre-fills diagnostics |
 
-More background: [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) (requirements and error meanings) and [`docs/REFERENCE.md`](docs/REFERENCE.md) (full feature reference).
+More background: [`docs/MULTIPLAYER.md`](docs/MULTIPLAYER.md) (hosting and joining), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) (requirements and error meanings) and [`docs/REFERENCE.md`](docs/REFERENCE.md) (full feature reference).
 
 ---
 

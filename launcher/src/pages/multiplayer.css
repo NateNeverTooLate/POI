@@ -1,0 +1,37 @@
+/* Multiplayer page: join, host and network help. Uses theme tokens only. */
+.mp { display: grid; gap: 16px; padding-bottom: 24px; }
+.mp-card { padding: 20px 22px; }
+.mp-card h2 { margin: 0 0 10px; font-size: 18px; }
+.mp-card h3 { margin: 16px 0 6px; font-size: 14px; color: var(--fg-muted); }
+.mp-card p { margin: 0 0 10px; line-height: 1.5; }
+.mp-note { color: var(--fg-muted); font-size: 13px; }
+.mp-note small, .mp-field small, .mp-check small { display: block; color: var(--fg-subtle); font-size: 12px; margin-top: 2px; }
+.ok-text { color: var(--ok); font-weight: 600; }
+.mp-steps { margin: 0 0 14px; padding-left: 20px; line-height: 1.6; }
+.mp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.mp-head h2 { margin: 0; }
+.mp-pill { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface); color: var(--fg-muted); box-shadow: inset 0 0 0 1px var(--border); }
+.mp-pill.on { color: var(--ok); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 55%, transparent); }
+.mp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 18px; margin: 12px 0; }
+.mp-field { display: grid; gap: 6px; font-size: 13px; }
+.mp-field > span { color: var(--fg-muted); font-weight: 600; }
+.mp-field input[type='text'], .mp-field input[type='number'], .mp-field select, .mp-send input, .mp-card input#mp-join {
+  width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font: inherit;
+}
+.mp-field input:disabled, .mp-field select:disabled { opacity: 0.55; }
+.mp-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px 18px; margin: 10px 0 14px; }
+.mp-check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
+.mp-check input { margin-top: 3px; }
+.mp-actions, .mp-quick { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+.mp-cmd { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0 10px; }
+.mp-cmd code, .mp-log { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 12.5px; }
+.mp-cmd code { flex: 1; min-width: 220px; padding: 9px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); overflow-wrap: anywhere; }
+.mp-log { height: 240px; overflow: auto; margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); white-space: pre-wrap; overflow-wrap: anywhere; }
+.mp-send { display: flex; gap: 8px; }
+.mp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mp-list li { display: flex; gap: 8px; align-items: center; }
+.mp-list li span { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.mp-ways { display: grid; gap: 14px; }
+.mp-way { padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 5%, var(--bg-elevated)); box-shadow: inset 0 0 0 1px var(--border); }
+.mp-way h3 { margin: 0 0 6px; color: var(--fg); }
+.mp-plain { margin: 0; padding-left: 20px; line-height: 1.6; }

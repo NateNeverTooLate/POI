@@ -8,6 +8,7 @@ mod diagnostics;
 mod first_run;
 mod hardware;
 mod hdd;
+mod multiplayer;
 mod instance;
 mod mods;
 mod pcsetup;
@@ -705,6 +706,69 @@ fn core_beside_launcher() -> Reply<Option<String>> {
         .map(|_| core.to_string_lossy().into_owned()))
 }
 
+// ---- Multiplayer ----------------------------------------------------------------
+
+#[tauri::command]
+async fn mp_info(state: State<'_, Launcher>) -> Reply<multiplayer::Info> {
+    let base = state.base.clone();
+    async_runtime::spawn_blocking(move || reply(multiplayer::info(&base)))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+fn mp_client_status(config: Config) -> Reply<multiplayer::ClientStatus> {
+    reply(mods::default_dir(&config).map(|dir| multiplayer::client_status(&dir)))
+}
+
+#[tauri::command]
+async fn mp_install_server(state: State<'_, Launcher>) -> Reply<()> {
+    let base = state.base.clone();
+    async_runtime::spawn_blocking(move || reply(multiplayer::install_server(&base)))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn mp_install_client(state: State<'_, Launcher>, config: Config) -> Reply<()> {
+    if state.runner.busy() {
+        return Err("Close the game before changing its mods.".into());
+    }
+    async_runtime::spawn_blocking(move || reply(mods::default_dir(&config).and_then(|dir| multiplayer::install_client(&dir))))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+fn mp_remove_client(state: State<'_, Launcher>, config: Config) -> Reply<()> {
+    if state.runner.busy() {
+        return Err("Close the game before changing its mods.".into());
+    }
+    reply(mods::default_dir(&config).and_then(|dir| multiplayer::remove_client(&dir)))
+}
+
+#[tauri::command]
+fn mp_start(state: State<'_, Launcher>, options: multiplayer::StartOptions) -> Reply<()> {
+    reply(multiplayer::start(&state.base, &options))
+}
+
+#[tauri::command]
+async fn mp_stop() -> Reply<()> {
+    async_runtime::spawn_blocking(|| reply(multiplayer::stop()))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+fn mp_send(command: String) -> Reply<()> {
+    reply(multiplayer::send(&command))
+}
+
+#[tauri::command]
+fn mp_log(since: usize) -> multiplayer::LogChunk {
+    multiplayer::log(since)
+}
+
 #[tauri::command]
 async fn check_update() -> Reply<updater::UpdateInfo> {
     platform::authorize_update()?;
@@ -1038,6 +1102,15 @@ fn main() {
             install_runtimes,
             import_runtime,
             check_update,
+            mp_info,
+            mp_client_status,
+            mp_install_server,
+            mp_install_client,
+            mp_remove_client,
+            mp_start,
+            mp_stop,
+            mp_send,
+            mp_log,
             core_beside_launcher,
             previous_releases,
             install_update,

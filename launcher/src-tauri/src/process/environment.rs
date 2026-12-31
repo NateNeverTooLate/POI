@@ -489,6 +489,8 @@ fn build_for_adapter(
     if launch.hdd_boost && std::env::var_os("LARP_DSTORAGE_WORKERS").is_none() {
         child.env("LARP_DSTORAGE_WORKERS", "2");
     }
+    // The multiplayer client counts feature use unless told not to. POI turns that off.
+    child.env("FASTERMP_NO_ANALYTICS", "1");
     child
         .env(
             "LARP_LAZY_PIPELINES",

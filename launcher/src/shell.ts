@@ -67,11 +67,14 @@ import { connectViews, type Page } from './views'
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 
+import { multiplayerPage, refreshMultiplayer } from './pages/multiplayer'
+
 const pages: Record<Tab, { label: string; icon: string; page: Page }> = {
   Play: { label: 'Play', icon: icons.play, page: playPage },
   Settings: { label: 'Settings', icon: icons.settings, page: settingsPage },
   Saves: { label: 'Saves', icon: icons.folder, page: savesPage },
   Mods: { label: 'Mods', icon: icons.mods, page: modsPage },
+  Multiplayer: { label: 'Multiplayer', icon: icons.players, page: multiplayerPage },
   System: { label: 'System', icon: icons.setup, page: systemPage },
   Logs: { label: 'Logs', icon: icons.console, page: logsPage },
 }
@@ -153,6 +156,8 @@ function getTopbarSubtitle(): string {
       return t('Changes apply the next time you play.')
     case 'Saves':
       return t('POI backs up your saves before every import or update.')
+    case 'Multiplayer':
+      return t('Play with friends online or host your own server.')
     case 'Logs':
       return ''
   }
@@ -403,9 +408,10 @@ function applyTokenColorChange(tokenKey: string, hexValue: string, fromCoreAccen
   scheduleColorSave()
 }
 
-const primary: Tab[] = ['Settings', 'Saves', 'Mods', 'System']
+const primary: Tab[] = ['Settings', 'Saves', 'Mods', 'Multiplayer', 'System']
 const subTabs: Partial<Record<Tab, string[]>> = {
   System: ['Health', 'Runtimes', 'Logs'],
+  Multiplayer: ['Join', 'Host', 'Network'],
 }
 
 function primaryTab(): Tab {
@@ -608,6 +614,7 @@ function normalizeTab(value: string): Tab {
     case 'Settings':
     case 'Saves':
     case 'Mods':
+    case 'Multiplayer':
     case 'System':
     case 'Logs': return value
     default: return 'Settings'
@@ -633,6 +640,7 @@ function selectTab(destination: string, focus = false): void {
     }
     if (state.tab === 'Saves') void refreshSaveSources()
     if (state.tab === 'Mods') void refreshMods()
+    if (state.tab === 'Multiplayer') refreshMultiplayer()
   }
   if (focus) el('tab-' + primaryTab())?.focus()
   if (destination === 'Runtimes' && focus) el('runtime-section')?.scrollIntoView({ block: 'start' })

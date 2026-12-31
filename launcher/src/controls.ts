@@ -782,6 +782,7 @@ export const runtimeHighlights: Record<string, string> = {
 
 /* Crisp 1.5px stroke monochrome SVG icons (100% inline, CSP 'self' compliant) */
 export const icons = {
+  players: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.6" cy="5.4" r="2.1"/><circle cx="11.2" cy="6.2" r="1.7"/><path d="M1.8 13c.3-2.4 1.9-3.7 3.8-3.7s3.5 1.3 3.8 3.7"/><path d="M10.2 9.5c1.9-.2 3.5.9 4 3"/></svg>`,
   mods: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h2.2a1.4 1.4 0 1 1 2.6 0H10v2.3a1.4 1.4 0 1 1 0 2.6V13H3V5.5Z"/></svg>`,
   setup: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8 13.2 4v3.6c0 3.1-2.2 5.6-5.2 6.6-3-1-5.2-3.5-5.2-6.6V4L8 1.8Z"/><path d="m5.6 8 1.7 1.7 3.2-3.4"/></svg>`,
   brand: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="27.5" stroke="var(--accent, #5eead4)" stroke-width="3" opacity=".3"/><path d="M32 4.5A27.5 27.5 0 0 1 55.8 18.2" stroke="var(--accent, #5eead4)" stroke-width="3.4" stroke-linecap="round"/><path d="M20 45V20h9a7 7 0 0 1 0 14h-9" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 20v25" stroke="var(--accent, #5eead4)" stroke-width="4.4" stroke-linecap="round"/></svg>`,
