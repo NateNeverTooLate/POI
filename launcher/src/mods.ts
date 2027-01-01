@@ -23,7 +23,11 @@ export type ModChange =
   | { kind: 'file'; path: string }
   | { kind: 'plugin' | 'script'; name: string }
 
-export function renderMods(list: ModList | undefined, extra: string, nativeOff: boolean, busy: boolean) {
+export function renderMods(
+  list: ModList | undefined, extra: string, nativeOff: boolean, busy: boolean,
+  badge?: (path: string) => string,
+  aside?: (openButton: string, refreshButton: string) => string,
+) {
   const refresh = `<button type="button" class="btn" id="mods-refresh" data-action="mods-refresh">${icons.refresh}${esc(t('Refresh'))}</button>`
   if (!list) return refresh
   const openButton = (kind: string, label: string, style = '') =>
@@ -49,7 +53,8 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
     const files = list.mods.filter(file => file.folder === dir.path)
     // The side panel opens the default folder, so its files need no heading.
     return (dir.default ? '' : folder(kind, dir.path, title)) + files.map(file => {
-      const note = file.conflict ? conflict : file.shadowed ? t('Duplicate name') : disabled ? paused : file.viaViceHook ? 'ViceHook' : ''
+      const base = file.conflict ? conflict : file.shadowed ? t('Duplicate name') : disabled ? paused : file.viaViceHook ? 'ViceHook' : ''
+      const note = [base, badge?.(file.path) ?? ''].filter(Boolean).join(' · ')
       return row(file.name, { kind: 'file', path: file.path }, file.enabled, note, file.conflict)
     }).join('')
   }).join('')
@@ -98,10 +103,10 @@ export function renderMods(list: ModList | undefined, extra: string, nativeOff: 
       <button type="button" class="btn" data-tab="Logs">${esc(t('Logs'))}</button></div>
     </div>
     <aside class="side-card">
-      <h2>${esc(t('Add a mod'))}</h2>
+      ${aside ? aside(list.folders.some(dir => dir.default) ? openButton('default', t('Open mods folder')) : '', refresh) : `<h2>${esc(t('Add a mod'))}</h2>
       <p>${esc(t('Only add mods you trust. Copy .dll or .asi files directly into the mods folder.'))}</p>
       ${list.folders.some(dir => dir.default) ? openButton('default', t('Open mods folder')) : ''}
-      ${refresh}
+      ${refresh}`}
     </aside></div>
   </div>`
 }

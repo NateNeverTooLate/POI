@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.5
+
+- **Mod manager and safety scanner (Mods tab).** Add a mod from a .dll or a .zip; POI reads the file first and installs it only when nothing dangerous is found. Every installed mod gets a badge, **Scan all** checks them again, **Antivirus check** asks Microsoft Defender (Windows) or ClamAV (Linux) for a second opinion, and **Quarantine** or **Remove** take a mod out of the game. POI never runs a mod to test it, and "no warning signs" is not a guarantee.
+- **Wider hardware check.** More graphics cards are recognised (workstation cards, GeForce MX, Radeon PRO, older APU graphics, Intel integrated graphics, virtual and software displays), and PC Setup has a new **PC balance** row for memory, free memory, processor threads and video memory.
+- **Multiplayer is easier.** A quick-start checklist, an automatic invite code for shared servers, a one-click invite message, and pasted text such as "connect CODE" is accepted as is.
+
 ## 0.8.2
 
 - **Fix: updates no longer get stuck on a leftover launcher backup.** The launcher recognised its own backup by scanning for a build marker, and the scan looked for the wrong first letter, so the backup was never recognised or removed. The scan is fixed, the updater now removes a recognisable leftover itself before updating, and the same fix repairs the checks that compare the launcher with the POI core.

@@ -629,7 +629,7 @@ async function main(): Promise<void> {
 async function detectHardware(): Promise<void> {
   try {
     state.hardware = await invoke<Hardware>('hardware_info')
-    if (['polaris', 'gcn', 'rdna1', 'pascal', 'maxwell', 'intelgfx'].includes(state.hardware.arch) && !localStorage.getItem('poi-legacy-gpu-ack')) {
+    if (['polaris', 'gcn', 'rdna1', 'pascal', 'maxwell', 'intelgfx', 'software'].includes(state.hardware.arch) && !localStorage.getItem('poi-legacy-gpu-ack')) {
       localStorage.setItem('poi-legacy-gpu-ack', '1')
       setNotice(
         t('{0} cannot run this game: it has no mesh shaders (and may lack other required Direct3D 12 features), so POI will not start it. Supported cards are NVIDIA RTX 20-series or newer and AMD RX 6000 or newer. See the compatibility list in README.md.', state.hardware.gpu ?? t('This graphics card')),
@@ -640,7 +640,7 @@ async function detectHardware(): Promise<void> {
       // Cards that are allowed to start but are below the recommended hardware or untested.
       const gpu = state.hardware.gpu ?? ''
       const vram = state.hardware.vramBytes ?? 0
-      const blocked = ['polaris', 'gcn', 'rdna1', 'pascal', 'maxwell', 'intelgfx'].includes(state.hardware.arch)
+      const blocked = ['polaris', 'gcn', 'rdna1', 'pascal', 'maxwell', 'intelgfx', 'software'].includes(state.hardware.arch)
       const caution = /gtx\s*16/i.test(gpu) || state.hardware.arch === 'arc' || (vram > 0 && vram < 7.5 * 1024 ** 3)
       if (!blocked && caution && !localStorage.getItem('poi-gpu-caution-ack')) {
         localStorage.setItem('poi-gpu-caution-ack', '1')

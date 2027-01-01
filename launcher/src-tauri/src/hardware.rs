@@ -183,6 +183,23 @@ fn adapter_family(adapter: &str) -> &'static str {
         ("titanx", "maxwell"),
         ("quadrom", "maxwell"),
         ("quadrok", "maxwell"),
+        ("quadrogp", "pascal"),
+        ("quadrogv", "maxwell"),
+        ("quadrot", "turing"),
+        // GeForce MX laptop chips: MX4xx is Turing, everything before it is Pascal or older.
+        ("geforcemx4", "turing"),
+        ("geforcemx", "pascal"),
+        // AMD workstation and older APU graphics.
+        ("prow5", "rdna1"),
+        ("prow6", "rdna2"),
+        ("prow7", "rdna3"),
+        ("prow9", "rdna4"),
+        ("aipror9", "rdna4"),
+        ("prowx", "polaris"),
+        ("(tm)r5", "gcn"),
+        ("(tm)r7", "gcn"),
+        ("(tm)r9", "gcn"),
+        ("(tm)hd", "gcn"),
         // Intel integrated graphics (no mesh shaders).
         ("intel(r)uhd", "intelgfx"),
         ("intel(r)hd", "intelgfx"),
@@ -190,6 +207,19 @@ fn adapter_family(adapter: &str) -> &'static str {
         ("inteluhd", "intelgfx"),
         ("intelhd", "intelgfx"),
         ("inteliris", "intelgfx"),
+        ("intel(r)graphics", "intelgfx"),
+        ("intel(r)xe", "intelgfx"),
+        ("intelgraphics", "intelgfx"),
+        ("intelxe", "intelgfx"),
+        // No real graphics card: virtual machines, remote sessions and Windows' software renderer.
+        ("microsoftbasic", "software"),
+        ("basicrenderdriver", "software"),
+        ("basicdisplay", "software"),
+        ("vmwaresvga", "software"),
+        ("virtualbox", "software"),
+        ("hyper-v", "software"),
+        ("parsecvirtual", "software"),
+        ("remotedisplay", "software"),
         ("rtx30", "ampere"),
         ("rtx40", "ada"),
         ("rtx50", "blackwell"),
@@ -229,6 +259,7 @@ pub(crate) fn gpu_unsupported_reason(hardware: &Hardware) -> Option<String> {
         "pascal" => "NVIDIA GTX 10-series cards have no mesh shaders",
         "maxwell" => "NVIDIA GTX 900-series and older cards have no mesh shaders",
         "intelgfx" => "Intel UHD, HD and Iris graphics do not support the required Direct3D 12 features",
+        "software" => "No real graphics card is visible (this looks like a virtual machine, a remote session or a software display)",
         _ => "",
     };
     if !why.is_empty() {
@@ -291,21 +322,76 @@ pub(crate) fn pc_unsupported_reason() -> Option<String> {
     }
 }
 
-#[cfg(windows)]
-fn total_memory() -> Option<u64> {
-    use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
-    let mut status = MEMORYSTATUSEX {
-        dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32,
-        ..Default::default()
-    };
-    // SAFETY: `status` is a valid, correctly sized MEMORYSTATUSEX.
-    unsafe { GlobalMemoryStatusEx(&mut status).ok()? };
-    Some(status.ullTotalPhys)
+/// Total and currently free physical memory, in bytes.
+pub(crate) fn memory_bytes() -> Option<(u64, u64)> {
+    #[cfg(windows)]
+    {
+        use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+        let mut status = MEMORYSTATUSEX {
+            dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32,
+            ..Default::default()
+        };
+        // SAFETY: `status` is a valid, correctly sized MEMORYSTATUSEX.
+        unsafe { GlobalMemoryStatusEx(&mut status).ok()? };
+        Some((status.ullTotalPhys, status.ullAvailPhys))
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let text = std::fs::read_to_string("/proc/meminfo").ok()?;
+        let field = |name: &str| -> Option<u64> {
+            let line = text.lines().find(|l| l.starts_with(name))?;
+            line.split_whitespace().nth(1)?.parse::<u64>().ok().map(|kb| kb * 1024)
+        };
+        Some((field("MemTotal:")?, field("MemAvailable:")?))
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
+    {
+        None
+    }
 }
 
-#[cfg(not(windows))]
 fn total_memory() -> Option<u64> {
-    None
+    memory_bytes().map(|(total, _)| total)
+}
+
+/// How well this PC's parts fit together for the game. Each entry is one plain sentence,
+/// so the PC Setup page can show what to change. Empty means nothing stands out.
+pub(crate) fn balance_notes(hardware: &Hardware) -> Vec<String> {
+    const GIB: f64 = 1024.0 * 1024.0 * 1024.0;
+    let mut notes = Vec::new();
+    if let Some((total, free)) = memory_bytes() {
+        let total_gib = total as f64 / GIB;
+        let free_gib = free as f64 / GIB;
+        if total_gib < 15.0 {
+            notes.push(format!(
+                "This PC has {total_gib:.0} GB of memory. The game runs best with 16 GB or more and can stutter or crash with less."
+            ));
+        }
+        if free_gib < 4.0 {
+            notes.push(format!(
+                "Only {free_gib:.1} GB of memory is free right now. Close browsers, launchers and overlays before you play."
+            ));
+        }
+    }
+    if let Ok(threads) = std::thread::available_parallelism()
+        && threads.get() < 6
+    {
+        notes.push(format!(
+            "The processor has {} threads. Six cores (12 threads) or more are recommended, and fewer can make driving stutter.",
+            threads.get()
+        ));
+    }
+    if let Some(vram) = hardware.vram_bytes
+        && vram > 0
+        && (vram as f64) < 7.5 * GIB
+        && !notes.iter().any(|n| n.contains("video memory"))
+    {
+        notes.push(format!(
+            "The graphics card has {:.0} GB of video memory. 8 GB or more is recommended; lower texture detail helps.",
+            vram as f64 / GIB
+        ));
+    }
+    notes
 }
 
 #[cfg(test)]
@@ -350,6 +436,20 @@ mod tests {
             ("AMD Radeon RX Vega 64", "gcn"),
             ("AMD Radeon VII", "gcn"),
             ("NVIDIA GeForce GTX 980 Ti", "maxwell"),
+            ("NVIDIA GeForce MX450", "turing"),
+            ("NVIDIA GeForce MX150", "pascal"),
+            ("NVIDIA Quadro T1000", "turing"),
+            ("NVIDIA Quadro P2000", "pascal"),
+            ("NVIDIA RTX A2000", "ampere"),
+            ("AMD Radeon PRO W6800", "rdna2"),
+            ("AMD Radeon PRO WX 7100", "polaris"),
+            ("AMD Radeon(TM) R7 Graphics", "gcn"),
+            ("AMD Radeon RX 7600M XT", "rdna3"),
+            ("Intel(R) Graphics", "intelgfx"),
+            ("Intel(R) Arc(TM) A750 Graphics", "arc"),
+            ("Microsoft Basic Render Driver", "software"),
+            ("VMware SVGA 3D", "software"),
+            ("AMD Radeon(TM) Graphics", "unknown"),
             ("GeForce GTX 1660 SUPER", "turing"),
             ("NVIDIA GeForce GTX 1080 Ti", "pascal"),
             ("GeForce GTX 1060 6GB", "pascal"),
@@ -372,7 +472,7 @@ mod tests {
             ("Radeon RX7900XTX", "rdna3"),
             ("AMD Radeon RX 67000", "unknown"),
             ("AMD Radeon RX 580", "polaris"),
-            ("Microsoft Basic Display Adapter", "unknown"),
+            ("Microsoft Basic Display Adapter", "software"),
         ] {
             assert_eq!(architecture(Some(name)), arch, "{name}");
         }

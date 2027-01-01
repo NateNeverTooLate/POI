@@ -690,6 +690,17 @@ pub(crate) fn check_storage(config: &Config) -> Option<Check> {
     }
 }
 
+/// Do memory, processor and graphics card fit together for the game? Lists what stands out.
+pub(crate) fn check_balance() -> Check {
+    let hardware = crate::hardware::detect();
+    let notes = crate::hardware::balance_notes(&hardware);
+    if notes.is_empty() {
+        Check::new("balance", "PC balance", Status::Ok, "Memory, processor and graphics card are well matched for the game.".to_owned())
+    } else {
+        Check::new("balance", "PC balance", Status::Warn, notes.join(" "))
+    }
+}
+
 pub(crate) fn run_checks(config: &Config, root: &Path, console: &str, texture: &str) -> Vec<Check> {
     let facts = facts();
     let procs = processes();
@@ -709,6 +720,7 @@ pub(crate) fn run_checks(config: &Config, root: &Path, console: &str, texture: &
     checks.extend(check_hags(&facts));
     checks.push(check_game_files(&config.paths.game_dir));
     checks.extend(check_storage(config));
+    checks.push(check_balance());
     checks.push(check_shader_replace(config, root));
     checks.push(check_controllers(&procs));
     checks.extend(check_overlays(&procs));

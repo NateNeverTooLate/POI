@@ -36,3 +36,27 @@
   .mod-head, .mod-folder { align-items: flex-start; gap: 8px; }
   .mod-row, .mod-folder { padding-inline: 6px; }
 }
+
+/* Mod manager and safety scan */
+.ms-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.ms-summary { font-weight: 600; margin: 8px 0; }
+.ms-s-clean { color: var(--ok); }
+.ms-s-review { color: var(--warn); }
+.ms-s-danger { color: var(--danger); }
+.ms-av { margin: 6px 0; font-size: 13px; }
+.ms-av-clean { color: var(--ok); }
+.ms-av-threat { color: var(--danger); font-weight: 700; }
+.ms-list { display: grid; gap: 8px; margin: 10px 0; }
+.ms-item { border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.ms-item > summary { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 9px 12px; cursor: pointer; }
+.ms-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.ms-pill { flex: none; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--surface); color: var(--fg-muted); }
+.ms-v-verified .ms-pill, .ms-v-clean .ms-pill { color: var(--ok); }
+.ms-v-review .ms-pill { color: var(--warn); }
+.ms-v-danger .ms-pill { color: var(--danger); }
+.ms-v-danger { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); }
+.ms-findings { margin: 0; padding: 0 14px 6px 30px; font-size: 13px; line-height: 1.5; }
+.ms-warn { color: var(--warn); }
+.ms-danger { color: var(--danger); }
+.ms-info { color: var(--fg-muted); }
+.ms-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 12px 12px; }

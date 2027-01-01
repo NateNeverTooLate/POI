@@ -8,6 +8,7 @@ mod diagnostics;
 mod first_run;
 mod hardware;
 mod hdd;
+mod modscan;
 mod multiplayer;
 mod instance;
 mod mods;
@@ -706,6 +707,91 @@ fn core_beside_launcher() -> Reply<Option<String>> {
         .map(|_| core.to_string_lossy().into_owned()))
 }
 
+// ---- Mod manager and safety scanner ---------------------------------------------
+
+/// A file the frontend names must be one of the mods the launcher itself lists.
+fn listed_mod(config: &Config, path: &std::path::Path) -> anyhow::Result<std::path::PathBuf> {
+    mods::list(config)
+        .mods
+        .into_iter()
+        .map(|entry| entry.path)
+        .find(|candidate| candidate == path)
+        .ok_or_else(|| anyhow::anyhow!("That file is not one of the listed mods. Refresh the list and try again."))
+}
+
+fn scan_listed(config: &Config, path: Option<&std::path::Path>) -> anyhow::Result<Vec<modscan::Report>> {
+    let targets: Vec<std::path::PathBuf> = match path {
+        Some(path) => vec![listed_mod(config, path)?],
+        None => mods::list(config).mods.into_iter().map(|entry| entry.path).collect(),
+    };
+    Ok(targets
+        .iter()
+        .map(|target| modscan::scan_file(target).unwrap_or_else(|error| modscan::unreadable(target, &error)))
+        .collect())
+}
+
+fn antivirus_listed(config: &Config, path: Option<&std::path::Path>) -> anyhow::Result<modscan::AntivirusResult> {
+    let targets: Vec<std::path::PathBuf> = match path {
+        Some(path) => vec![listed_mod(config, path)?],
+        None => mods::list(config).folders.into_iter().filter(|folder| folder.exists).map(|folder| folder.path).collect(),
+    };
+    let mut clean = None;
+    let mut detail = String::new();
+    for target in &targets {
+        let result = modscan::antivirus_scan(target);
+        match result.status {
+            "threat" => return Ok(result),
+            "clean" => clean = Some(result),
+            _ => detail = result.detail,
+        }
+    }
+    Ok(clean.unwrap_or(modscan::AntivirusResult {
+        status: "unavailable",
+        engine: String::new(),
+        detail: if detail.is_empty() { "There is nothing to scan.".to_owned() } else { detail },
+    }))
+}
+
+#[tauri::command]
+async fn mod_scan(config: Config, path: Option<std::path::PathBuf>) -> Reply<Vec<modscan::Report>> {
+    async_runtime::spawn_blocking(move || reply(scan_listed(&config, path.as_deref())))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn mod_antivirus(config: Config, path: Option<std::path::PathBuf>) -> Reply<modscan::AntivirusResult> {
+    async_runtime::spawn_blocking(move || reply(antivirus_listed(&config, path.as_deref())))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn mod_install(state: State<'_, Launcher>, config: Config, source: std::path::PathBuf, allow_review: bool) -> Reply<modscan::InstallOutcome> {
+    if state.runner.busy() {
+        return Err("Close the game before changing its mods.".into());
+    }
+    async_runtime::spawn_blocking(move || reply(mods::default_dir(&config).and_then(|dir| modscan::install(&source, &dir, allow_review))))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+fn mod_quarantine(state: State<'_, Launcher>, config: Config, path: std::path::PathBuf) -> Reply<()> {
+    if state.runner.busy() {
+        return Err("Close the game before changing its mods.".into());
+    }
+    reply(listed_mod(&config, &path).and_then(|path| modscan::quarantine(&path, &state.base)).map(|_| ()))
+}
+
+#[tauri::command]
+fn mod_remove(state: State<'_, Launcher>, config: Config, path: std::path::PathBuf) -> Reply<()> {
+    if state.runner.busy() {
+        return Err("Close the game before changing its mods.".into());
+    }
+    reply(listed_mod(&config, &path).and_then(|path| modscan::remove(&path)))
+}
+
 // ---- Multiplayer ----------------------------------------------------------------
 
 #[tauri::command]
@@ -1102,6 +1188,11 @@ fn main() {
             install_runtimes,
             import_runtime,
             check_update,
+            mod_scan,
+            mod_antivirus,
+            mod_install,
+            mod_quarantine,
+            mod_remove,
             mp_info,
             mp_client_status,
             mp_install_server,

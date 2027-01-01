@@ -199,6 +199,8 @@ async function onClick(event: MouseEvent): Promise<void> {
     case 'start':
       await run('start', () => invoke('mp_start', { options: form }), t('The server is starting.'))
       void pollLog()
+      // Friends and Everyone servers print an invite a few seconds after they start.
+      if (form.who !== 'home') window.setTimeout(() => { void invoke('mp_send', { command: 'invite' }).catch(() => undefined) }, 6000)
       break
     case 'stop':
       await run('stop', () => invoke('mp_stop'), t('The server was stopped.'))
@@ -220,7 +222,7 @@ async function onClick(event: MouseEvent): Promise<void> {
       await copy(button, target.dataset.text ?? '')
       break
     case 'save-favorite': {
-      const address = joinAddress.trim()
+      const address = cleanJoin(joinAddress)
       if (!address) break
       if (!favorites.some(f => f.address === address)) {
         favorites = [{ name: address.length > 28 ? address.slice(0, 28) + '…' : address, address }, ...favorites].slice(0, 50)
@@ -253,7 +255,8 @@ function onInput(event: Event): void {
     joinAddress = input.value
     const out = document.getElementById('mp-join-cmd')
     const copyButton = document.querySelector<HTMLElement>('[data-mp="copy"][data-for="join"]')
-    const command = joinAddress.trim() ? `connect ${joinAddress.trim()}` : ''
+    const cleaned = cleanJoin(joinAddress)
+    const command = cleaned ? `connect ${cleaned}` : ''
     if (out) out.textContent = command || t('Type an address or invite code above.')
     if (copyButton) copyButton.dataset.text = command
     return
@@ -288,12 +291,31 @@ function uptime(seconds: number | null): string {
   return h ? `${h} h ${m} min` : `${m} min`
 }
 
+/** Accept whatever was pasted: "connect CODE", "/connect CODE" or just the address or code. */
+function cleanJoin(text: string): string {
+  return text.trim().replace(/^\/?connect\s+/i, '').trim()
+}
+
+/** The newest invite the server printed, for example the CODE in "connect CODE". */
+function inviteFromLog(): string | undefined {
+  for (let i = logLines.length - 1; i >= 0; i--) {
+    const match = /\bconnect\s+([A-Za-z0-9][A-Za-z0-9:._-]{3,})/i.exec(logLines[i])
+    if (match) return match[1]
+  }
+  return undefined
+}
+
+function inviteMessage(target: string): string {
+  return t('Join my server "{0}": open the game with the multiplayer client, press F9 and type: connect {1}', form.name, target)
+}
+
 function copyButton(text: string, label = 'Copy', extra = ''): string {
   return `<button type="button" class="btn sm" data-mp="copy" data-text="${esc(text)}" ${extra}>${tx(label)}</button>`
 }
 
 function joinView(): string {
-  const command = joinAddress.trim() ? `connect ${joinAddress.trim()}` : ''
+  const cleaned = cleanJoin(joinAddress)
+  const command = cleaned ? `connect ${cleaned}` : ''
   const installed = client?.installed === true
   return `
     <section class="card mp-card">
@@ -340,6 +362,39 @@ function option(value: string, label: string, current: string): string {
   return `<option value="${value}"${value === current ? ' selected' : ''}>${tx(label)}</option>`
 }
 
+function step(done: boolean, label: string, hint = ''): string {
+  return `<li class="mp-step ${done ? 'done' : ''}"><span class="mp-tick" aria-hidden="true">${done ? '✓' : '○'}</span><span>${tx(label)}${hint ? `<small>${tx(hint)}</small>` : ''}</span></li>`
+}
+
+function checklist(running: boolean): string {
+  const invite = inviteFromLog()
+  return `<section class="card mp-card"><h2>${tx('Quick start')}</h2><ol class="mp-checklist">
+    ${step(!!info?.serverInstalled, 'Install the server', 'One time. Needs no game files.')}
+    ${step(client?.installed === true, 'Install the multiplayer client', 'On the Join tab. Everyone who plays needs it, including you.')}
+    ${step(running, 'Start the server', 'Choose who can join below.')}
+    ${step(!!invite || (running && form.who === 'home'), 'Share your invite', form.who === 'home' ? 'People on your network find the server under F8.' : 'Press Invite code, then copy the invite message.')}
+  </ol></section>`
+}
+
+function inviteCard(running: boolean): string {
+  if (!running) return ''
+  const invite = inviteFromLog()
+  const ts = info?.tailscale
+  const tsTarget = ts?.running && ts.ip4 ? `${ts.ip4}:${form.port}` : ''
+  const lan = info?.lanIp ? `${info.lanIp}:${form.port}` : ''
+  const primary = invite ?? tsTarget ?? lan
+  return `<section class="card mp-card"><h2>${tx('Invite friends')}</h2>
+    ${form.who === 'home'
+      ? `<p>${tx('Only people on your network can join. They find “{0}” under F8 in the game.', form.name)}</p>`
+      : invite
+        ? `<p>${tx('Friends press F9 in the game and type:')}</p><div class="mp-cmd"><code>connect ${esc(invite)}</code>${copyButton('connect ' + invite)}</div>`
+        : `<p>${tx('Press Invite code in the console below. The code appears here when the server prints it.')}</p>`}
+    ${tsTarget ? `<p class="mp-note">${tx('Friends on your Tailscale network can also use: connect {0}', tsTarget)} ${copyButton('connect ' + tsTarget)}</p>` : ''}
+    ${lan ? `<p class="mp-note">${tx('Same home network: connect {0}', lan)} ${copyButton('connect ' + lan)}</p>` : ''}
+    ${primary ? `<div class="mp-actions">${copyButton(inviteMessage(primary), 'Copy invite message')}</div>` : ''}
+  </section>`
+}
+
 function hostView(): string {
   if (!info) return `<section class="card mp-card"><p>${tx('Loading…')}</p></section>`
   if (!info.supported) {
@@ -356,6 +411,8 @@ function hostView(): string {
   const running = info.running
   const dis = running ? ' disabled' : ''
   return `
+    ${checklist(running)}
+    ${inviteCard(running)}
     <section class="card mp-card">
       <div class="mp-head">
         <h2>${tx('Your server')}</h2>

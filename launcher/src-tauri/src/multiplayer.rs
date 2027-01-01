@@ -64,7 +64,7 @@ const SERVER_PIN: Pin = Pin {
 
 const CLIENT_URL: &str = "https://fastermp.app/downloads/sixm-mod-p11.zip";
 const CLIENT_ARCHIVE_SHA256: &str = "19d5a60d0a9e429ffdfd07fe85c3b164a494a75477b99c1bd8edd14c48db0b9d";
-const CLIENT_FILES: [(&str, &str); 2] = [
+pub(crate) const CLIENT_FILES: [(&str, &str); 2] = [
     ("sixm.dll", "c10d36f76b7bd0e8ff12d1824d28e95e455a114b80836b188f3ba3ffaba64061"),
     ("sixm_host.dll", "e0425a709b9c8a524e3d43d4de42dd99fd14444c03f85a271afe26273ae18d41"),
 ];

@@ -25,6 +25,7 @@ Main features:
 | **Hardware check** | POI reads your graphics card, processor and memory and **refuses to start the game on hardware that cannot run it**, with the reason |
 | **Driver checks** | POI asks the graphics driver what the card supports, tells you when the driver is out of date, and never blocks on a slow or unreadable answer |
 | **Multiplayer** | **Multiplayer** tab: install the client, host a server for friends (Windows and Linux), and pick a way for them to connect (home network, port forwarding, Tailscale or your own tailnet). POI never scans ports |
+| **Mod manager and scanner** | **Mods** tab: add mods from a .dll or .zip after POI has looked inside them, see a safety badge on every mod, scan again, ask your antivirus, and quarantine or remove. It is a check, not a guarantee |
 | **Runtimes** | **System → Runtimes** installs, verifies (hash check) and repairs every runtime. **Install all** fetches everything missing |
 | **PC Setup** | Checks page file, GPU scheduling, drivers, RAM and disk space and applies recommended fixes |
 | **Quality levels** | **Settings → Experimental**: Ultra low, Low, Medium, High, Ultra high, with Undo |
@@ -45,6 +46,8 @@ The engine draws almost the whole world with **mesh shaders** and needs Direct3D
 | **NVIDIA** | **RTX 20, 30, 40 and 50 series** (RTX 20-series is the oldest). RTX is the tested family | **GTX 16-series** (GTX 1650, 1660): has mesh shaders but no ray tracing hardware | **GTX 10-series** (GTX 1050 to 1080 Ti, GT 1030, Titan X Pascal/Xp) and **everything older** (GTX 900, 700, 600 and earlier, Quadro P/M/K) |
 | **AMD** | **RX 6000 (RDNA 2), RX 7000 (RDNA 3), RX 9000 (RDNA 4)**, with 8 GB of video memory or more. AMD is experimental | RX 6400 and 6500 XT (only 4 GB of video memory) | **RX 5000 (RDNA 1)**, **Radeon VII and RX Vega**, **RX 400 and RX 500 (Polaris, e.g. RX 580)**, and all older Radeon cards (R5/R7/R9/HD) |
 | **Intel** | | **Arc A-series and B-series** (untested) | **UHD, HD and Iris Xe integrated graphics** |
+
+Also recognised and handled the same way: workstation cards follow their generation (RTX A-series and Quadro RTX as their GeForce equivalent; Quadro P, M and K blocked; Radeon PRO W6000, W7000 and W9000 as RX 6000, 7000 and 9000; Radeon PRO WX blocked), GeForce MX150 to MX350 and older Radeon APU graphics are blocked, and **virtual machines, remote-desktop sessions and Windows' basic display driver** are blocked because there is no real graphics card.
 
 Video memory: **8 GB or more** recommended. Cards with 6 to 8 GB can run with reduced settings (POI's quality levels keep ray-traced shadows and frame generation off on small cards). POI blocks cards with less than 4 GB.
 
@@ -107,7 +110,7 @@ More detail is in the **[guide](docs/GUIDE.md)**.
 | Cutscenes fail after a mission loads in sections | **Settings → Fixes**: turn on **Preload cutscene shaders** and **Smoother streaming** |
 | Want to report a bug | Use the **Report issue** button, which pre-fills diagnostics |
 
-More background: [`docs/MULTIPLAYER.md`](docs/MULTIPLAYER.md) (hosting and joining), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) (requirements and error meanings) and [`docs/REFERENCE.md`](docs/REFERENCE.md) (full feature reference).
+More background: [`docs/MODS.md`](docs/MODS.md) (mod manager and safety scan), [`docs/MULTIPLAYER.md`](docs/MULTIPLAYER.md) (hosting and joining), [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) (requirements and error meanings) and [`docs/REFERENCE.md`](docs/REFERENCE.md) (full feature reference).
 
 ---
 
