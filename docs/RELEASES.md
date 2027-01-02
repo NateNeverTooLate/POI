@@ -4,8 +4,8 @@ The source repository is public, so releases are published in the same repositor
 
 ## Each release
 
-1. Run `scripts\bump-version.ps1 -Version 0.8.2`, commit and push.
-2. **Actions → Build POI (Windows installer) → Run workflow**. Enter the tag `v0.8.2` (or leave it empty to use the app version).
+1. Run `scripts\bump-version.ps1 -Version 0.8.7`, commit and push.
+2. **Actions → Build POI (Windows installer) → Run workflow**. Enter the tag `v0.8.7` (or leave it empty to use the app version).
 3. The installer, portable zip and checksums appear under **Releases**. Installed copies see the update the next time they start.
 
 ## One setting to check

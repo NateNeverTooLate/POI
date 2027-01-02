@@ -1,7 +1,8 @@
 # Changelog
 
-## 0.8.5
+## 0.8.6
 
+- **Code signing is built in, ready for a certificate.** `poi.exe`, `poi-launcher.exe` and `POI-Setup.exe` are signed automatically before the zip, installer and checksums are made, when a certificate is configured. Without one, nothing changes. `docs/SIGNING.md` explains which warnings a signature removes and the realistic ways to get a certificate.
 - **Mod manager and safety scanner (Mods tab).** Add a mod from a .dll or a .zip; POI reads the file first and installs it only when nothing dangerous is found. Every installed mod gets a badge, **Scan all** checks them again, **Antivirus check** asks Microsoft Defender (Windows) or ClamAV (Linux) for a second opinion, and **Quarantine** or **Remove** take a mod out of the game. POI never runs a mod to test it, and "no warning signs" is not a guarantee.
 - **Wider hardware check.** More graphics cards are recognised (workstation cards, GeForce MX, Radeon PRO, older APU graphics, Intel integrated graphics, virtual and software displays), and PC Setup has a new **PC balance** row for memory, free memory, processor threads and video memory.
 - **Multiplayer is easier.** A quick-start checklist, an automatic invite code for shared servers, a one-click invite message, and pasted text such as "connect CODE" is accepted as is.

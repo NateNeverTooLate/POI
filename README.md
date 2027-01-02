@@ -75,7 +75,7 @@ To override the hardware block on your own responsibility (for example if POI mi
    Get-FileHash -Algorithm SHA256 .\POI-Setup.exe
    ```
    The result must match the line for `POI-Setup.exe` in `SHA256SUMS.txt`.
-4. Run `POI-Setup.exe`. Windows SmartScreen may warn that the publisher is unknown, because the installer is not code-signed. If the hash matched, choose **More info → Run anyway**.
+4. Run `POI-Setup.exe`. Windows SmartScreen may warn that the publisher is unknown while the installer is not code-signed. If the hash matched, choose **More info → Run anyway**. How signing is set up for maintainers is in [`docs/SIGNING.md`](docs/SIGNING.md).
 5. If POI is already installed, setup tells you which version it found and where, and asks before replacing it. Your settings, downloaded runtimes, mods and saves are kept. If POI or the game is running, setup asks you to close it first.
 6. For a new install, pick an install folder and finish the wizard.
 

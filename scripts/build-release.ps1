@@ -175,6 +175,52 @@ function Find-Dxc {
     throw 'DXC could not be found. Install the Windows or Vulkan SDK, or set DXC to dxc.exe.'
 }
 
+function Find-Signtool {
+    $command = Get-Command -Name signtool.exe -CommandType Application -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if ($command) { return $command.Source }
+    $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+    $found = Get-ChildItem -LiteralPath $kits -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName | Select-Object -Last 1
+    if ($found) { return $found.FullName }
+    throw 'signtool.exe was not found. Install the Windows SDK or put signtool.exe on PATH (see docs/SIGNING.md).'
+}
+
+# Signs the given files when a certificate is configured, and does nothing otherwise.
+#   POI_SIGN_PFX / POI_SIGN_PFX_PASSWORD : a certificate file you can export
+#   POI_SIGN_COMMAND                     : any command, with {file} and {timestamp} filled in, for
+#                                          certificates kept on a token or in the cloud
+#   POI_SIGN_TIMESTAMP                   : timestamp server (default DigiCert's)
+#   POI_SIGN_SKIP_VERIFY                 : skip the trust check (only for a self-made test certificate)
+function Invoke-Signing([string[]]$Files) {
+    $pfx = $env:POI_SIGN_PFX
+    $template = $env:POI_SIGN_COMMAND
+    if (-not $pfx -and -not $template) {
+        Write-Host 'Signing: no certificate configured. The files stay unsigned (see docs/SIGNING.md).'
+        return
+    }
+    $timestamp = if ($env:POI_SIGN_TIMESTAMP) { $env:POI_SIGN_TIMESTAMP } else { 'http://timestamp.digicert.com' }
+    foreach ($file in $Files) {
+        Write-Host "Signing $([IO.Path]::GetFileName($file))"
+        if ($template) {
+            $line = $template.Replace('{file}', $file).Replace('{timestamp}', $timestamp)
+            & cmd.exe /c $line
+            if ($LASTEXITCODE -ne 0) { throw "The signing command failed for '$file'." }
+        } else {
+            $tool = Find-Signtool
+            & $tool sign /fd SHA256 /f $pfx /p $env:POI_SIGN_PFX_PASSWORD /tr $timestamp /td SHA256 /d 'POI' $file
+            if ($LASTEXITCODE -ne 0) { throw "signtool could not sign '$file'." }
+        }
+        if (-not $env:POI_SIGN_SKIP_VERIFY) {
+            $tool = Find-Signtool
+            & $tool verify /pa /q $file
+            if ($LASTEXITCODE -ne 0) {
+                throw "The signature on '$file' does not verify as trusted. A certificate you made yourself never does; see docs/SIGNING.md."
+            }
+        }
+    }
+}
+
 function Find-Makensis {
     if ($env:MAKENSIS) {
         $command = Get-Command -Name $env:MAKENSIS -CommandType Application -ErrorAction SilentlyContinue |
@@ -591,6 +637,8 @@ try {
     }
     Copy-Item -LiteralPath $exe -Destination (Join-Path $payload 'poi.exe')
     Copy-Item -LiteralPath $launcherExe -Destination (Join-Path $payload 'poi-launcher.exe')
+    # Signed before they are zipped or put in the installer, so every copy carries the signature.
+    Invoke-Signing @((Join-Path $payload 'poi.exe'), (Join-Path $payload 'poi-launcher.exe'))
     foreach ($name in $copies.Keys) {
         Copy-Item -LiteralPath (Join-Path $repo $copies[$name]) -Destination (Join-Path $payload $name)
     }
@@ -669,6 +717,7 @@ try {
         if (-not (Test-Path -LiteralPath $setup -PathType Leaf) -or (Get-Item -LiteralPath $setup).Length -lt 1MB) {
             throw "NSIS installer '$setup' is missing or unexpectedly small."
         }
+        Invoke-Signing @($setup)
         $setupHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $setup).Hash.ToLowerInvariant()
         $sumLines.Add("$setupHash  $setupName")
     }

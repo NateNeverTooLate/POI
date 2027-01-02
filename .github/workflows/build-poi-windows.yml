@@ -3,17 +3,19 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to create. Use the app version, e.g. v0.8.5'
+        description: 'Release tag to create. Use the app version, e.g. v0.8.6'
         required: true
-        default: 'v0.8.5'
+        default: 'v0.8.6'
 permissions:
   contents: write
 env:
   # Optional code signing. Add these as repository secrets to sign the installer:
   #   SIGN_PFX_BASE64   base64 of your code-signing certificate (.pfx)
   #   SIGN_PFX_PASSWORD password of that certificate
+  # Optional code signing (see docs/SIGNING.md). Leave the secrets unset to build unsigned files.
   SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
-  SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
+  POI_SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
+  POI_SIGN_COMMAND: ${{ secrets.SIGN_COMMAND }}
 jobs:
   build:
     runs-on: windows-latest
@@ -53,6 +55,13 @@ jobs:
           }
           Get-Content $f
           Get-FileHash -Algorithm SHA256 launcher/src-tauri/icons/icon.ico | Format-List
+      - name: Prepare signing (only if a certificate is configured)
+        if: ${{ env.SIGN_PFX_BASE64 != '' }}
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP 'poi-sign.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGN_PFX_BASE64))
+          "POI_SIGN_PFX=$pfx" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Build release (portable zip + installer)
         shell: pwsh
         run: |
@@ -77,21 +86,6 @@ jobs:
               throw
             }
           }
-      - name: Sign installer (only if a certificate secret is set)
-        if: ${{ env.SIGN_PFX_BASE64 != '' }}
-        shell: pwsh
-        run: |
-          $pfx = Join-Path $env:RUNNER_TEMP 'sign.pfx'
-          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGN_PFX_BASE64))
-          $signtool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' | Sort-Object FullName | Select-Object -Last 1
-          $setup = Get-Item dist\POI-Setup.exe
-          & $signtool.FullName sign /fd SHA256 /f $pfx /p $env:SIGN_PFX_PASSWORD /tr http://timestamp.digicert.com /td SHA256 /d "POI" $setup.FullName
-          if ($LASTEXITCODE -ne 0) { throw 'signtool failed' }
-          Remove-Item $pfx
-          # The signature changes the file, so refresh its line in the checksum list.
-          $hash = (Get-FileHash -Algorithm SHA256 $setup.FullName).Hash.ToLowerInvariant()
-          $sums = Get-Content dist\SHA256SUMS.txt | ForEach-Object { if ($_ -match 'POI-Setup\.exe$') { "$hash  POI-Setup.exe" } else { $_ } }
-          Set-Content dist\SHA256SUMS.txt $sums -Encoding ascii
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
